@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+    <title>The Sanguine Sepulcher</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #222;
+            --ink: #eeecea;
+            --muted: #b4b3b2;
+            --bolden: #bbff5c;
+            --line: #4d4c4c;
+            --accent: #f56e92;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #1d1d1d;
+            border-bottom: 1px solid var(--line);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 12px 0 0;
+            letter-spacing: .03em;
+            font-family: "Pirata One", system-ui;
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 5px;
+            margin-top: 5px;
+            color: var(--accent);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input {
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 8px 10px;
+            min-width: 190px
+        }
+
+        button {
+            cursor: pointer;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 7px 10px;
+            height: 35px;
+        }
+
+        button:hover {
+            background: var(--line);
+        }
+
+        main {
+            padding: 16px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+        }
+
+        .summ {
+            font-size: 10px;
+
+            p {
+                margin: 0 5px;
+            }
+        }
+
+        #legend {
+            display: flex;
+            flex-direction: column;
+            width: min(100%, 900px);
+            margin: 0 auto;
+            margin-top: 10px;
+        }
+
+        .map-wrap {
+            position: relative;
+            width: min(100%, 900px);
+            background: var(--ink);
+            box-shadow: 0 8px 32px var(--panel);
+            line-height: 0;
+        }
+
+        .map-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .instructions {
+            max-width: 900px;
+            margin: 12px auto;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #room-list {
+            max-width: 900px;
+            margin: 14px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+
+            button {
+                width: 250px;
+            }
+        }
+
+        .room-chip {
+            font-size: 13px;
+        }
+
+        .popup {
+            position: fixed;
+            z-index: 10;
+            left: calc(50% - 210px);
+            top: 90px;
+            width: min(420px, calc(100vw - 20px));
+            max-height: calc(100vh - 110px);
+            background: var(--panel);
+            border: 1px solid var(--muted);
+            border-radius: 8px;
+            box-shadow: 0 16px 48px var(--bg);
+            display: none;
+            overflow: hidden;
+            resize: both;
+            min-width: 280px;
+            min-height: 180px;
+        }
+
+        .popup.open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-head {
+            background: var(--line);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .popup-head strong {
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .popup-head button {
+            padding: 3px 9px;
+        }
+
+        .popup-body {
+            padding: 14px;
+            overflow: auto;
+            line-height: 1.5;
+        }
+
+        .popup-body h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin: 16px 0 6px;
+        }
+
+        .popup-body p {
+            margin: 0 0 10px;
+        }
+
+        .popup-body ul {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        .popup-body li {
+            margin: 0 0 7px;
+        }
+
+        strong {
+            color: var(--bolden);
+        }
+
+        .stats {
+            white-space: pre-wrap;
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            padding: 10px;
+            margin-top: 12px;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .popup-body li.no-bullet {
+            list-style: none;
+        }
+
+        .party-token {
+            position: absolute;
+            z-index: 4;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--ink);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--bolden), 0 3px 10px var(--bg);
+            display: grid;
+            place-items: center;
+            font: 800 15px/1 system-ui, sans-serif;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            padding: 0;
+        }
+
+        .party-token:hover {
+            background: var(--bolden);
+        }
+
+        .party-token.dragging {
+            cursor: grabbing;
+            box-shadow: 0 0 0 3px var(--bolden), 0 6px 16px var(--bg);
+        }
+
+        .extrabtns {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            display: none;
+        }
+
+        .rngenc {
+            width: 20%;
+            padding-right: 10px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 10px;
+            }
+
+            td,
+            th {
+                border: 1px solid var(--ink);
+                padding: 8px;
+            }
+
+            tr:nth-child(even) {
+                background-color: var(--panel);
+            }
+
+            tr:hover {
+                background-color: var(--line);
+            }
+        }
+
+        .btmsection {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* check then delete from inline */
+        #levelTabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        @media(max-width:600px) {
+            main {
+                padding: 8px;
+            }
+
+            header {
+                position: static;
+            }
+
+            .popup {
+                left: 10px !important;
+                top: 80px !important;
+                width: calc(100vw - 20px);
+                max-height: 75vh;
+                resize: vertical;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>The Sanguine Sepulcher</h1><span id="levelTabs" role="group"></span><input id="search" placeholder="Find a room or keyword..."><button id="reset">Close Pops</button>
+    </header>
+    <main>
+        <div class="top">
+            <div class="rngenc">
+                <div class="summ">
+                    <p><strong>Danger Level.</strong> Risky. (2rds)</p>
+                    <p><strong>Light.</strong> Torches burn in rooms 1, 2, 3, and 7. All other rooms are dark.</p>
+                    <p><strong>Avoided rooms.</strong> Cultists will not enter rooms 6, 13, or 14. Roll only 1d6 for random encounters in these rooms.</p>
+                </div>
+                <div class="lvl-panel" data-panel="all">
+                    <h2>Random Encounters</h2>
+                    <table>
+                        <tr>
+                            <th>d12</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>A strong draft extinguishes nearby torches</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>A gold coin lies on the ground. It is an old lizardfolk coin</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Buzzing noises. 2d4 <strong>stingbats</strong> settle in a nearby room</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>1d4+2 <strong>ghouls</strong> sneak into the temple, hoping to reach Jair in cell 7a</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>The ghost of an ancient dwarf watches for 3 rounds. If it sees the party fighting the cult, it whispers, “Green fire hurts the dead.” It attacks if a PC is a cultist</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>A <strong>will-o'-wisp</strong> follows the party for 3 rounds, then disappears to report to Aethelgard in room 15</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>1d4+2 <strong>lizardfolk</strong> arrive from the swamp, bringing a dead animal as tribute or food</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>1d2 <strong>mages</strong> carry incense and ritual supplies toward the altar</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>Sausu, the <strong>jaguar</strong>, wanders through the temple</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Torchlight appears around a corner. Inacio from room 3 approaches, claiming to be an explorer who just arrived</td>
+                        </tr>
+                        <tr>
+                            <td>11</td>
+                            <td>Salima and 1d4+2 <strong>lizardfolk</strong> arrive with a tied peasant kidnapped from the surrounding settlements</td>
+                        </tr>
+                        <tr>
+                            <td>12</td>
+                            <td>The Hierophant from room 9 approaches, carrying a smoking censer and muttering prayers to Mordanticus</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="map-wrap" id="mapWrap">
+                    <img id="mapImg" src="adv-maps/sanguine-sepulcher.png" alt="Dungeon map">
+
+                    <button class="party-token" id="partyToken" type="button" title="Drag to move the party">⚔️</button>
+                </div>
+                <div id="legend">
+                    <div class="extrabtns">
+                        <button class="hide">Random Encounter Table</button>
+                        <button class="statblocks">Statblocks</button>
+                    </div>
+                    <div id="room-list">
+                        <button class="room-chip" data-room="1">Area 1: Entrance</button>
+                        <button class="room-chip" data-room="2">Area 2: Wet Banquet</button>
+                        <button class="room-chip" data-room="3">Area 3: Guest Room</button>
+                        <button class="room-chip" data-room="4">Area 4: Jar Room</button>
+                        <button class="room-chip" data-room="5">Area 5: Sacrificial Altar</button>
+                        <button class="room-chip" data-room="6">Area 6: The Warden's Statue</button>
+                        <button class="room-chip" data-room="7">Area 7: Prison</button>
+                        <button class="room-chip" data-room="7a">Area 7a: The Ghoul's Cell</button>
+                        <button class="room-chip" data-room="7b-7g">Area 7b-7g: Empty Jail Cells</button>
+                        <button class="room-chip" data-room="8">Area 8: Shedding Room</button>
+                        <button class="room-chip" data-room="9">Area 9: Hierophant's Chamber</button>
+                        <button class="room-chip" data-room="10">Area 10: Ritual Hall</button>
+                        <button class="room-chip" data-room="11">Area 11: The Copper Brazier</button>
+                        <button class="room-chip" data-room="12">Area 12: Storage Room</button>
+                        <button class="room-chip" data-room="13">Area 13: Overflowing Cistern</button>
+                        <button class="room-chip" data-room="14">Area 14: Forgotten Throne</button>
+                        <button class="room-chip" data-room="15">Area 15: Aethelgard the Red</button>
+                        <div class="btmsection">
+                            <div class="other">
+                                <h2>OTHER INFO</h2>
+                                <p><em>The lair of Aethelgard the Red. Region: Rotbark. Factions: Aethelgard the Red and the Cult of the Leech.</em></p>
+
+                                <h3>Adventure Premise.</h3>
+                                <p>Beneath the Rotbark lies an ancient prison built by a civilization of lizardfolk millennia ago. Its purpose was to contain <strong>Mordanticus the Flayed</strong>, an ancient mummy-lich whose power threatened the world. The lizardfolk constructed the complex around his prison, binding him behind a series of seals and diverting the Heartblood River through its foundations.</p>
+                                <p>That civilization is long gone. Its descendants live in Brightscale Basin, and few know what their ancestors buried beneath the Rotbark.</p>
+                                <p><strong>Aethelgard the Red</strong> discovered the prison and established his lair in the abandoned complex. He is a lich devoted to Mordanticus, and has spent years studying the ancient wards and finding ways to weaken them. The Cult of the Leech performs the work: kidnapping travellers, collecting blood, and conducting rituals that weaken the seals.</p>
+                                <p>The cult's activity has begun to affect the Heartblood River. Its waters have turned darker, and corruption has spread downstream toward Brightscale Basin. The lizardfolk have reason to oppose the cult, but may not understand what lies beneath the ruins.</p>
+                                <p>The adventurers enter the Sanguine Sepulcher to confront the Cult of the Leech and stop Aethelgard's work. They may discover that killing Aethelgard will not necessarily restore the prison. The seals are already damaged, and Mordanticus remains beneath them.</p>
+                                <h3>Dungeon Features.</h3>
+                                <p>The Sanguine Sepulcher was built underground from massive, square-hewn stone blocks. Metal sconces are fitted to the walls of every room. Vines and creepers have pushed through cracks in the masonry.</p>
+                                <p><strong>Light.</strong> Torches burn in rooms 1, 2, 3, and 7. The cultists prefer these rooms lit. All other rooms are dark.</p>
+                                <p><strong>Height.</strong> Hallways are 10' high and ordinary rooms are 15' high. Rooms 5, 11, and 15 are 40' high.</p>
+                                <p><strong>Water.</strong> The cistern in room 13 overflows into rooms 2 and 14. The water is stained red by the cult's activities and the failing prison wards.</p>
+                                <p><strong>Doors.</strong> Doors are made of rotting ironwood with simple iron hinges. They have no locks.</p>
+                                <p><strong>Secret doors.</strong> Secret doors are built into the stone walls. They are carved with the ancient lizardfolk seal, but are not immediately recognizable as doors. They slide open when touched with the Warden's Crook, the old ritual implement now used by the cult. It takes a DC 15 STR check and considerable noise to force a secret door open with a crowbar. Handles allow the doors to be opened from within.</p>
+                                <p>The symbol on the secret door to room 15 has been crudely chiseled away. The damage does not entirely conceal the ancient lizardfolk markings.</p>
+                                <h3>Escaping Capture.</h3>
+                                <p>If the party is captured, it takes 3 days to prepare the ritual sacrifice. Give captured players enough opportunities to plan a way to escape, possibly using items found in the cells to foil the guards. One character is taken to be sacrificed every 3 days.</p>
+                                <h3>Ending the Adventure.</h3>
+                                <p>If Aethelgard is destroyed, the Cult of the Leech loses its leader and its ability to coordinate the work on the prison. The cultists may scatter, surrender, or continue their work under the direction of the Hierophant if he survives.</p>
+                                <p>The poison of the Hierophant ceases to work if he is killed. If he survives, his magical connection to Aethelgard weakens, and his remaining followers may hunt the party for vengeance.</p>
+                                <p>If the Hierophant is killed but Aethelgard still stands, the cult has received a major blow. It will take time for a new leader to be chosen. If Salima survives, she could eventually become the next Hierophant.</p>
+                                <p>Without Aethelgard or the Hierophant, the cult loses its direction. Its remaining members may flee into the Rotbark, return to their settlements, or continue worshipping Mordanticus in secret.</p>
+                                <p>The fate of the Heartblood River remains uncertain. The cult's work has already damaged the ancient waterworks, and the river may continue to carry corruption into Brightscale Basin.</p>
+                                <p>The prison remains damaged. Killing Aethelgard prevents him from completing his work, but it does not restore the seals. The party may need the knowledge of the lizardfolk of Brightscale Basin to repair the ancient bindings.</p>
+                                <p>If Mordanticus is released, the consequences are far greater. The ancient mummy-lich is free after millennia of imprisonment, and the lizardfolk's greatest achievement has been undone.</p>
+                                <h3>Encounter Progression.</h3>
+                                <p><strong>Room 2.</strong> 4 Lizardfolk.</p>
+                                <p><strong>Room 3.</strong> Inacio Fontes.</p>
+                                <p><strong>Room 5.</strong> 2 Cultists, Leech; optional 1 Mage.</p>
+                                <p><strong>Room 7.</strong> 4 Lizardfolk; Jair Raposo in cell 7a.</p>
+                                <p><strong>Room 8.</strong> Poison hazard.</p>
+                                <p><strong>Room 9.</strong> 1 Archmage, the Hierophant.</p>
+                                <p><strong>Room 10.</strong> 1 Archmage, the Sealbreaker, and 2 Cultists, Leech.</p>
+                                <p><strong>Room 11.</strong> Will-o'-wisp.</p>
+                                <p><strong>Room 13.</strong> Ybakyguara.</p>
+                                <p><strong>Room 14.</strong> 1 Mummy and centipede swarm.</p>
+                                <p><strong>Room 15.</strong> Aethelgard.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div id="popupContainer"></div>
+
+    <script>
+        const levels = [
+            {
+                "id": "main",
+                "label": "The Sanguine Sepulcher",
+                "img": "adv-maps/sanguine-sepulcher.png",
+                "start": {
+                    "x": 50,
+                    "y": 50
+                }
+            }
+        ];
+        const levelById = id => levels.find(l => l.id === id);
+
+        const rooms = {
+            "1": {
+                "level": "main",
+                "name": "Entrance",
+                "description": "The flickering light of a torch illuminates the flagstone floor up to the base of the staircase. A geometric pattern is carved on the wall beneath the torch. A lever juts out of the western wall. The air is damp and smells of mold.",
+                "bullets": [
+                    "**Geometric Pattern.** The pattern is an ancient lizardfolk seal carved into a secret door. A similar marking is present in the dark, flooded corridor leading to room 13.",
+                    "**Lever.** Activates or deactivates the poison dart trap. The trap is active if the temple is on alert.",
+                    "**Poison Dart Trap.** Looking for traps reveals pressure plates on the floor and small holes near the lever.",
+                    "▶ **Trigger.** 2d6 damage.",
+                    "▶ The trap makes a loud noise that alerts rooms 2 and 3.",
+                    "▶ The lever resets the trap."
+                ],
+                "stats": ""
+            },
+            "2": {
+                "level": "main",
+                "name": "Wet Banquet",
+                "description": "The metallic smell of blood mixes with mold. Most of the room is covered by a shallow puddle and illuminated by a torch on a sconce. The corpse of a half-eaten animal stains the water. Four Lizardfolk surround the corpse, their claws full of meat and blood as they gulp down raw flesh and offal. The lizardfolk have been drawn into the Cult of the Leech. They believe the blood rites will protect their people and restore the strength of their ancient ancestors.",
+                "bullets": [
+                    "The lizardfolk recently dragged in a meal from outside.",
+                    "They do not speak Common, but if approached unarmed, they hiss, “Praise the Flayed King!” to determine whether the newcomers are cultists.",
+                    "If the party appears hostile or refuses to identify themselves, the lizardfolk take up their weapons.",
+                    "If alerted, they attack anyone they believe to be an invader.",
+                    "**Occupants.** 4 Lizardfolk."
+                ],
+                "stats": ""
+            },
+            "3": {
+                "level": "main",
+                "name": "Guest Room",
+                "description": "A distressed man sits on a bed. There is a footlocker at the base of the bed. The room is illuminated by a torch on a sconce. The man is Inacio Fontes, a cult member having second thoughts about being sacrificed. Inacio was once a thief and adventurer. He came to the Rotbark looking for easy treasure, fell in with the Cult of the Leech, and now regrets his decision.",
+                "bullets": [
+                    "If the temple is on alert, Inacio wears a set of manacles and pretends to be a captive.",
+                    "He claims to be from a nearby settlement and says he was brought here by lizardfolk.",
+                    "He wants to gain the party's trust and will betray them as soon as possible.",
+                    "He speaks Reptilian.",
+                    "**Footlocker.** Contains an assortment of clothes, Inacio's equipment, a half-empty bottle of spirits, and a carved soapstone statuette of a lizardfolk ruler sitting on a throne. The statuette is worth 20 gp."
+                ],
+                "stats": "Inacio Fontes. Cult member; thief; charming; liar.\nInacio was brought here as a sacrifice but would rather have someone else take his place. He wears a gold locket with the painted portrait of a woman, worth 25 gp. He stole it from a local manor but will lie and claim the woman is his wife."
+            },
+            "4": {
+                "level": "main",
+                "name": "Jar Room",
+                "description": "A dozen 3'-tall ceramic jars are organized on shelves along the south wall, above a rustic wooden table. The surface of the table is stained with blood, with a couple of sacks above it.",
+                "bullets": [
+                    "The ceramic jars are sealed with wax and contain blood and entrails from the cult's victims.",
+                    "The sacks contain the personal belongings of people sacrificed by the cult:",
+                    "▶ Five sets of clothes, including a traveller's cloak, a noblewoman's dress, and three sets of peasant clothes.",
+                    "▶ A bag of blood-soaked letters, undelivered letters intended for settlements around the Rotbark.",
+                    "▶ A set of dice.",
+                    "▶ A prayer book.",
+                    "▶ A bag of caltrops.",
+                    "The cult records the names and origins of its victims. A character examining the letters can identify several missing travellers."
+                ],
+                "stats": ""
+            },
+            "5": {
+                "level": "main",
+                "name": "Sacrificial Altar",
+                "description": "A bloodstained stone altar sits atop a dais against the wall. Geometric carvings cover the wall behind it. The smell of incense almost masks the metallic scent of blood. Two Cultists, Leech sing and dance in a religious stupor in front of the altar. They burn incense and prepare for another sacrifice. A door to the south has been barred shut with wood planks.",
+                "bullets": [
+                    "**Occupants.** 2 Cultists, Leech.",
+                    "The altar inscriptions are in Dwarvish and read, “The old paths are sealed.”",
+                    "The blood stains are from sacrifices to Mordanticus.",
+                    "The geometric carvings mark a secret door.",
+                    "The cultists are distracted with the ritual, preparing for a sacrifice. They become hostile if interrupted.",
+                    "If alerted, they attack on sight.",
+                    "Their brass censers are worth 25 gp each.",
+                    "The southern door was barred shut by the cult after they took the Warden's Crook from the chamber beyond.",
+                    "A DC 12 STR check dislodges the planks and unblocks the door.",
+                    "**Ritualists.** If you want this room to be more dangerous, add 1 Mage overseeing the ceremony. Use the Shadowdark Mage statblock."
+                ],
+                "stats": ""
+            },
+            "6": {
+                "level": "main",
+                "name": "The Warden's Statue",
+                "description": "The stench of burnt flesh and decay fills this room. Two dead Cultists lie next to the pedestal of a life-like stone statue depicting an ancient lizardfolk priest. The figure wears ceremonial robes and a crown of carved stone. One raised hand holds an unlit torch, while the other is empty. The walls have embossed scenes of lizardfolk and dwarves gathered around great fires. Behind them, a massive skinless figure is bound in chains beneath a tree. Fading green pigments tint the fires across the scenes. Dwarvish runes are inscribed beneath the carvings.",
+                "bullets": [
+                    "The cultists burned to death trying to take the Warden's Crook from the statue's empty hand.",
+                    "The statue's gemstone bracelet is worth 50 gp. Trying to steal it triggers an explosive trap.",
+                    "▶ **Trigger.** 4d6 damage from a blast of green flames.",
+                    "The Dwarvish runes read: “The fire of the wardens burns with life those who should not return. We who spread their magic, harvest their boons.”",
+                    "**Solving the puzzle.** If the Warden's Crook is returned to the statue and the torch is lit with green flames from the copper brazier in room 11, a stone panel at the statue's pedestal slides open. Inside are a black roll of parchment and more Dwarvish runes.",
+                    "▶ The black parchment is a Scroll of Fireball etched on cured animal hide.",
+                    "▶ The spell produces green flames and deals double damage to undead.",
+                    "▶ There is a 4:6 chance that casting the spell will not consume the scroll. The odds reduce by 1:6 with every casting.",
+                    "▶ The Dwarvish runes read, “Borrow my tools, cousin! Spread my fire and vanquish the dead!”",
+                    "▶ The first character to read the runes receives a boon from the ancient wardens. Use the appropriate boon rules from your campaign."
+                ],
+                "stats": ""
+            },
+            "7": {
+                "level": "main",
+                "name": "Prison",
+                "description": "Four Lizardfolk sit next to a pile of bones with knives in hand, carving little sculptures in a torch-lit room. Beneath the torch, an iron hook holds a keychain. Seven jail cells connect to the room through a corridor, each closed off with iron-bar doors. The lizardfolk have been recruited by the Cult of the Leech to guard the cells. They are promised that the rituals will restore the power of their ancestors.",
+                "bullets": [
+                    "**Occupants.** 4 Lizardfolk.",
+                    "The four lizardfolk have been tasked with guarding the cells. They pass the time crafting crude little statuettes portraying various animals.",
+                    "One carves intricate geometric patterns and has made a masterful sculpture that could sell for 25 gp. The other lizardfolk bully him for his abstract style.",
+                    "The pile of bones is the remains of sacrifices and past meals.",
+                    "The keychain holds keys to the jail cells."
+                ],
+                "stats": ""
+            },
+            "7a": {
+                "level": "main",
+                "name": "The Ghoul's Cell",
+                "description": "Cowering over the straw bed in the corner of the cell is a gaunt man wearing a frayed hat and a tattered explorer's outfit. This is Jair Raposo, a Ghoul who was captured by the lizardfolk.",
+                "bullets": [
+                    "Starving for living flesh. Can be reasoned with if fed.",
+                    "Speaks an archaic version of Common.",
+                    "Was once a member of an ancient expeditionary order. His memory is poor after 200 years of undeath.",
+                    "Was captured by lizardfolk, rejected as a sacrifice, and sentenced to prison.",
+                    "Knows the Hierophant has a magical club that opens walls.",
+                    "Knows that Will-o'-wisps spy for Aethelgard.",
+                    "Use the Shadowdark Ghoul statblock."
+                ],
+                "stats": "Jair Raposo. Ghoul; hungry; deceitful; coward."
+            },
+            "7b-7g": {
+                "level": "main",
+                "name": "Empty Jail Cells",
+                "description": "Each cell is closed with rusty iron-bar doors and contains a straw bed, one bucket full of water, one empty bucket, and one random feature from the table below.",
+                "bullets": [
+                    "The iron-bar doors have a simple lock mechanism.",
+                    "The hinges are rusted and make a lot of noise when opening or closing.",
+                    "They break open with a DC 18 STR check.",
+                    "If the party searches a cell, roll 1d10:",
+                    "▶ 1. Venomous snake nesting in a corner.",
+                    "▶ 2. “Praise the Flayed King” written all over the walls.",
+                    "▶ 3. Damaged silver spoon next to a scratched wall.",
+                    "▶ 4. Bead necklace with an old holy symbol carved in wood.",
+                    "▶ 5. Doll made of sticks and corn husks.",
+                    "▶ 6. Sharpened bone dagger hidden in the straw bed.",
+                    "▶ 7. Loose stone on wall reveals a purse with 4d6 gp.",
+                    "▶ 8. Half-empty bottle of spirits.",
+                    "▶ 9. Makeshift shortbow hidden with 2d4 arrows.",
+                    "▶ 10. Scroll. Roll 1d4: 1. Bless, 2. Sleep, 3-4. Protection from Evil."
+                ],
+                "stats": ""
+            },
+            "8": {
+                "level": "main",
+                "name": "Shedding Room",
+                "description": "A musky smell permeates the room, coming from scaly, leathery piles littering the floor. The leathery piles cover bones, pieces of wood, and other unknown lumps. In a corner sits a straw basket full of leaves. The skins are shed by the Hierophant, whose body has been altered by the rituals of the Cult of the Leech. He periodically sheds layers of dead skin as his body changes.",
+                "bullets": [
+                    "The musky smell comes from contact poison evaporating from the shed skin.",
+                    "Every 3 rounds breathing in this room, a character must make a DC 9 CON check or become a cultist for a day.",
+                    "Touching the shed skins forces the same CON check.",
+                    "The leaves are bitter mint bundles, strongly scented.",
+                    "▶ The basket contains 6 bundles. 3 bundles occupy 1 gear slot.",
+                    "▶ Giving a bundle to Sausu the jaguar in room 10 keeps him in a playful stupor for 5 rounds.",
+                    "▶ A bundle can be used to block the musky smell of the Hierophant's poison. It stops the CON checks in this room.",
+                    "▶ Eating a bundle neutralizes the mind-control effect of the poison on a cultist. The Hierophant and Mages are not affected and are unaware of this effect.",
+                    "**Searching.** Spend a round searching the shed skins. Roll 1d8:",
+                    "▶ 1. A hungry giant rat chewing on the skins.",
+                    "▶ 2. Rusty dagger pierces you, dealing 1d4 damage.",
+                    "▶ 3. A bag of caltrops.",
+                    "▶ 4. Pen made of a large black feather of a giant vulture, worth 5 gp.",
+                    "▶ 5. Leather armor made of animal hide, worth 20 gp.",
+                    "▶ 6. Wood staff with abstract geometric carvings, worth 30 gp.",
+                    "▶ 7. Magic hat that makes the wearer hear the ocean, worth 50 gp.",
+                    "▶ 8. A healing potion."
+                ],
+                "stats": ""
+            },
+            "9": {
+                "level": "main",
+                "name": "Hierophant's Chamber",
+                "description": "A hay mattress lies in a corner next to a bust made of a human skull, bones, and clay, covered with feather accessories. Against the wall is a makeshift altar set on a hewn stone block, with lit candles and a smoking brass censer exhaling incense. If not met before, the Hierophant is here meditating.",
+                "bullets": [
+                    "**Occupant.** 1 Mage (use the Shadowdark Mage statblock).",
+                    "The Hierophant is Aethelgard's chief human servant. He oversees the Cult of the Leech and directs its sacrifices. He has been granted strange physical changes through prolonged exposure to the blood rites.",
+                    "The hay mattress is coated in the Hierophant's poison. Sleeping on this bed turns a character into a cultist for a day.",
+                    "The brass censer on the makeshift altar is worth 25 gp.",
+                    "The bust acts as a mannequin, holding a red feather headdress worth 50 gp and three colorful bead collars worth 10 gp each.",
+                    "The skull opens to reveal containers of black and red body paint."
+                ],
+                "stats": "The Hierophant. Cult leader; pious; solemn; patient.\nThe Hierophant was chosen by Aethelgard to spread the cult's word and prepare victims for the blood rites. He knows when someone is a cultist and can recognize the effects of the poison.\nHe offers a boon from the Cult of the Leech if characters bring him a sacrifice. He engages intruders with promises of power and belonging.\nHe wields the Warden's Crook, which opens secret doors, and carries a Nhe'enga Stone, now a blood-darkened ritual stone used to identify cult members."
+            },
+            "10": {
+                "level": "main",
+                "name": "Ritual Hall",
+                "description": "Two rows of stone pillars flank this chamber. A round stone podium juts 10' off the centre of the room. Long pieces of shed skin are shredded and dispersed across the floor alongside gnawed bones. A strong smell of urine and ammonia comes from a corner of the room. Sausu, a jaguar kept by the Hierophant, has taken this room. He licks and shreds the poisoned skin left by the Hierophant, which has made him part of the cult.",
+                "bullets": [
+                    "Sausu likes to hang out over the stone podium.",
+                    "The jaguar can bump the doors open to roam around the temple, though he usually just heads out to the swamp to hunt, then back to this room.",
+                    "The gnawed bones, both animal and humanoid, are previous meals.",
+                    "The smell of urine and ammonia comes from a large pile of dirt in a corner that the jaguar uses as a litterbox.",
+                    "If searched, characters find a mandible with a full set of golden dentures worth 20 gp poking out of feline feces.",
+                    "**Occupant.** Sausu, the jaguar. Use the appropriate animal statistics from your game if needed.",
+                    "**The Sealbreaker.** The original ritual hall is also where Aethelgard's servants conduct the more dangerous work on the prison. The cult has set up a ritual station beneath the stone podium. It is covered with lizardfolk inscriptions, blood-filled bowls, and diagrams of the binding seals.",
+                    "▶ For a harder encounter: 1 Archmage and 2 Cultists, Leech are present when the party enters. The Archmage is the Sealbreaker, responsible for studying the old wards and finding ways to dismantle them.",
+                    "▶ The Archmage uses the Shadowdark Archmage statblock.",
+                    "▶ The Cultists, Leech defend the ritual station.",
+                    "▶ The Sealbreaker is aware that the Heartblood River is part of the prison's magic and has been working to disrupt its flow.",
+                    "▶ If the party interrupts the ritual, the Sealbreaker fights rather than fleeing."
+                ],
+                "stats": ""
+            },
+            "11": {
+                "level": "main",
+                "name": "The Copper Brazier",
+                "description": "A round copper brazier full of ashes sits atop a stone pedestal. Runic carvings decorate the edge of the brazier. Embossed in the stone are flame motifs painted with a fading green pigment. A faint shimmer glows above the brazier.",
+                "bullets": [
+                    "The faint shimmer is a dormant Will-o'-wisp that guards the brazier so nobody can light it.",
+                    "It turns invisible and harasses anyone who tries to light the brazier.",
+                    "If overwhelmed, it flees to tell Aethelgard in room 15 about the intruders.",
+                    "The runic carving is in Dwarvish and reads, “The fire of the wardens burns with life those who should not return.”",
+                    "Lighting a fire in the copper brazier produces green flames.",
+                    "▶ Torches lit with it burn twice as fast and deal 1d4 damage.",
+                    "The fading green pigment is the same as that in room 6.",
+                    "The brazier is one of the ancient lizardfolk prison's safeguards. Its green flame is especially harmful to undead."
+                ],
+                "stats": ""
+            },
+            "12": {
+                "level": "main",
+                "name": "Storage Room",
+                "description": "Boxes, barrels, and chests are spread through the room. Large blocks of hewn stone prop up a set of ceramic jars.",
+                "bullets": [
+                    "The blocks of hewn stone are the same material used in the walls.",
+                    "The ceramic jars are used in the ritual sacrifices.",
+                    "The boxes and barrels contain equipment used by the occupants of the temple: 2d4 torches, 2d6 rations, a brick of beeswax, dirty rags, a bucket, and a mop.",
+                    "The chests contain offerings for Mordanticus:",
+                    "▶ 1200 cp.",
+                    "▶ 100 sp.",
+                    "▶ A wooden box with a set of silver cutlery worth 30 gp.",
+                    "▶ Fine red leather armor with a leech embroidered on the chest, worth 30 gp.",
+                    "▶ The Wingclipper Bow."
+                ],
+                "stats": ""
+            },
+            "13": {
+                "level": "main",
+                "name": "Overflowing Cistern",
+                "description": "The floor of this room is sunk beneath murky water. More water trickles into the room through a circular opening on the wall: a chute sloping from the swamp above. The chute is a secondary entrance to the temple. It is possible to climb through it to exit the temple, but doing so in a hurry requires a DC 15 STR check due to the slippery surface. Water is shallow on most of the room, except on the side beneath the chute, where the floor drops 15'. This is the nest of Ybakyguara. She rests underwater.",
+                "bullets": [
+                    "Ybakyguara is an ancient, sapient giant snake, made immortal by the old magic of the lizardfolk. She is gentle, forgetful, and blind.",
+                    "Just Yba to her close friends.",
+                    "Speaks Dwarvish.",
+                    "Suspicious of intruders, but has been hiding here for ages.",
+                    "Remembers when people of all sorts would come to worship the old lizardfolk gods, but little else after Aethelgard's cult took over.",
+                    "Vaguely remembers the brazier in room 11 burns green and was connected to the statue in room 6.",
+                    "She wears 3 gem-laden collars, each worth 50 gp. They are beloved gifts from her youth. She may offer one to the party if they promise to defeat Aethelgard and his cult.",
+                    "Ybakyguara is not an enemy. She can be reasoned with, although her memories are unreliable."
+                ],
+                "stats": "Ybakyguara. 400-year-old giant snake; gentle; forgetful; blind."
+            },
+            "14": {
+                "level": "main",
+                "name": "Forgotten Throne",
+                "description": "A desiccated corpse sits on a gem-laden stone throne at the centre of the room. A gentle skittering noise comes from two withered Cultist bodies lying in front of the throne. The mummy on the throne wears a silver headband and looks down at the corpses with an expression of anger. The throne belonged to one of the ancient lizardfolk rulers who oversaw the construction of the prison.",
+                "bullets": [
+                    "**Occupants.** 1 Mummy and a swarm of centipedes.",
+                    "The desiccated corpse is a Mummy. It remains dormant until someone touches the gems on the throne or its silver headband, at which point it awakens and becomes aggressive. Use the Shadowdark Mummy statblock.",
+                    "The stone throne is decorated with 10 pale green chrysoberyl gems, each worth 10 gp.",
+                    "It takes a DC 12 STR check to pry one out of its socket.",
+                    "The skittering noises come from a swarm of centipedes hollowing out the two cultist bodies from the inside.",
+                    "The insects hunger for fresh meat and attack if the bodies are disturbed.",
+                    "**The Diadem of the Throne Keeper.** The mummy wears a silver headband, the ancient symbol of the lizardfolk ruler. It is worth 60 gp, but removing it awakens the mummy if it is still dormant.",
+                    "**The Prison's History.** The walls contain inscriptions describing the lizardfolk civilization and its war against Mordanticus. A character who can read the old inscriptions learns:",
+                    "▶ Mordanticus the Flayed was a powerful mummy-lich.",
+                    "▶ He was defeated by the ancient lizardfolk and imprisoned beneath the complex.",
+                    "▶ The prison was built to contain him permanently.",
+                    "▶ The Heartblood River was diverted through the complex to reinforce the seals.",
+                    "▶ Aethelgard has been weakening the seals for years.",
+                    "A secret door behind the throne leads to Aethelgard's sanctum."
+                ],
+                "stats": ""
+            },
+            "15": {
+                "level": "main",
+                "name": "Aethelgard the Red",
+                "description": "Two rows of stone pillars flank this chamber. A round stone podium juts 5' off the centre of the room. Above it, a great stone relief depicts a skinless figure wrapped in chains, its crown resting upon a separate pedestal. The chamber is 40' high. Its walls are covered in old lizardfolk inscriptions, most of which have been defaced or covered with the symbols of the Cult of the Leech. Aethelgard the Red stands motionless near the far wall. He wears dark robes and a crown of black iron. His body is thin and withered, and his eyes glow red.",
+                "bullets": [
+                    "He has spent years studying the prison and weakening its seals. The final stage of his work is nearly complete.",
+                    "**Occupant.** Aethelgard the Red. Use the Shadowdark Archmage statblock for Aethelgard. His appearance and role are those of a lich, but use the Archmage statistics and abilities rather than adding new ones.",
+                    "Aethelgard is patient and calculating. He does not immediately attack. He attempts to convince the characters that Mordanticus was unjustly imprisoned by a fearful civilization that could not understand his power.",
+                    "He explains that Mordanticus is an ancient ruler and master of forbidden knowledge. He does not reveal the full extent of Mordanticus's power unless he believes the characters can be turned to his cause.",
+                    "If the characters refuse to listen, he attacks.",
+                    "▶ Aethelgard fights beside the sealed doorway.",
+                    "▶ He uses his spells to keep the party away from the final seal.",
+                    "▶ He does not flee unless the party destroys the seal or he is reduced to 10 HP or fewer.",
+                    "▶ If defeated, the prison remains damaged but intact.",
+                    "**The Final Seal.** The great doorway behind Aethelgard is the final barrier between the world and Mordanticus. It is made from a single slab of black stone, covered in lizardfolk runes and reinforced with iron bands. The stone is cold to the touch, and a faint red light shines through the cracks. The seal is already damaged. The cult has weakened the other bindings, and Aethelgard has been working on this final barrier.",
+                    "▶ The doorway cannot be opened by ordinary means.",
+                    "▶ The runes describe the binding of Mordanticus and warn that the prisoner must never be released.",
+                    "▶ A character who understands the inscriptions can determine that the seal is still functioning, but its power is fading.",
+                    "▶ Killing Aethelgard does not restore the seal.",
+                    "▶ If the party destroys the final seal, Mordanticus is released.",
+                    "**Mordanticus the Flayed.** An ancient mummy-lich. His skin has been removed, leaving a desiccated body wrapped in strips of ancient linen. He wears a crown set with nine bright gems. He was imprisoned by the ancient lizardfolk millennia ago. Aethelgard has spent years trying to release him."
+                ],
+                "stats": ""
+            }
+        };
+        const popupContainer = document.getElementById('popupContainer');
+        let popupZIndex = 20;
+        let popupOffset = 0;
+
+        function createPopup(titleText, contentBuilder) {
+            const popup = document.createElement('section');
+            popup.className = 'popup open';
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'false');
+
+            const head = document.createElement('div');
+            head.className = 'popup-head';
+
+            const title = document.createElement('strong');
+            title.textContent = titleText;
+
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close popup');
+            close.addEventListener('click', () => popup.remove());
+
+            const body = document.createElement('div');
+            body.className = 'popup-body';
+
+            head.append(title, close);
+            popup.append(head, body);
+            popupContainer.appendChild(popup);
+
+            // cascade popups
+            const offset = (popupOffset++ % 2) * 28;
+            popup.style.left = `${offset}px`;
+            popup.style.top = `${offset}px`;
+            popup.style.zIndex = ++popupZIndex;
+
+            contentBuilder(body);
+            makeDraggable(popup, head);
+
+            popup.addEventListener('pointerdown', () => {
+                popup.style.zIndex = ++popupZIndex;
+            });
+
+            return popup;
+        }
+
+        function makeDraggable(popup, handle) {
+            let dragging = false;
+            let dx = 0;
+            let dy = 0;
+
+            handle.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                popup.style.zIndex = ++popupZIndex;
+                const rect = popup.getBoundingClientRect();
+                dx = e.clientX - rect.left;
+                dy = e.clientY - rect.top;
+                popup.style.left = rect.left + 'px';
+                popup.style.top = rect.top + 'px';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const maxX = window.innerWidth - popup.offsetWidth;
+                const maxY = window.innerHeight - 45;
+                popup.style.left = Math.max(0, Math.min(maxX, e.clientX - dx)) + 'px';
+                popup.style.top = Math.max(0, Math.min(maxY, e.clientY - dy)) + 'px';
+            });
+
+            handle.addEventListener('pointerup', () => dragging = false);
+            handle.addEventListener('pointercancel', () => dragging = false);
+        }
+
+        // turn **word** bold
+        function fmt(el, text) {
+            text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+                if (i % 2) {
+                    const b = document.createElement('strong');
+                    b.textContent = part;
+                    el.appendChild(b);
+                } else if (part) {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function openRoom(id) {
+            const r = rooms[id];
+            if (!r) return;
+
+            if (r.level) setLevel(r.level);
+
+            createPopup('Area ' + id + ': ' + r.name, body => {
+                const p = document.createElement('p');
+                fmt(p, r.description);
+                body.appendChild(p);
+
+                const ul = document.createElement('ul');
+                r.bullets.forEach(item => {
+                    const li = document.createElement('li');
+                    fmt(li, item.trim());
+                    if (li.textContent.startsWith('▶')) li.classList.add('no-bullet');
+                    if (li.textContent.startsWith('▷')) {
+                        li.classList.add('no-bullet');
+                        li.style.marginLeft = '18px';
+                    }
+                    ul.appendChild(li);
+                });
+                if (r.bullets.length) {
+                    const h = document.createElement('h3');
+                    h.textContent = 'Room key';
+                    body.appendChild(h);
+                    body.appendChild(ul);
+                }
+
+                if (r.stats) {
+                    const sh = document.createElement('h3');
+                    sh.textContent = 'Creature / special stats';
+                    body.appendChild(sh);
+
+                    const pre = document.createElement('div');
+                    pre.className = 'stats';
+                    pre.textContent = r.stats;
+                    body.appendChild(pre);
+                }
+            });
+        }
+
+        // can probably dump this, just open toolbox
+        const statblocks = [];
+        function openStatblocks() {
+            const popup = createPopup('Statblocks', body => {
+                statblocks.forEach(s => {
+                    const h = document.createElement('h3');
+                    h.textContent = s.name;
+                    body.appendChild(h);
+
+                    const d = document.createElement('p');
+                    const em = document.createElement('em');
+                    em.textContent = s.description;
+                    d.appendChild(em);
+                    body.appendChild(d);
+
+                    const l = document.createElement('p');
+                    fmt(l, s.line);
+                    body.appendChild(l);
+
+                    s.traits.forEach(t => {
+                        const p = document.createElement('p');
+                        fmt(p, t);
+                        body.appendChild(p);
+                    });
+                });
+            });
+            popup.style.width = 'min(620px, calc(100vw - 20px))';
+        }
+
+        document.querySelectorAll('[data-room]').forEach(el => {
+            el.addEventListener('click', () => openRoom(el.dataset.room));
+        });
+
+        document.querySelector('.statblocks').addEventListener('click', openStatblocks);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            popupContainer.replaceChildren();
+        });
+
+        const search = document.getElementById('search');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            document.querySelectorAll('.room-chip').forEach(el => {
+                const r = rooms[el.dataset.room], text = ('Area ' + el.dataset.room + ' ' + r.name + ' ' + r.description + ' ' + r.bullets.join(' ') + ' ' + r.stats).toLowerCase();
+                el.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        });
+        // map levels and party token
+        const PARTY_KEY = 'sanguine-sepulcher-party-state';
+        const mapWrap = document.getElementById('mapWrap');
+        const mapImg = document.getElementById('mapImg');
+        const partyToken = document.getElementById('partyToken');
+        const levelTabs = document.getElementById('levelTabs');
+        const partyState = { level: levels[0].id, pos: {} };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(PARTY_KEY));
+            if (saved) {
+                if (levelById(saved.level)) partyState.level = saved.level;
+                levels.forEach(l => {
+                    const p = saved.pos && saved.pos[l.id];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) partyState.pos[l.id] = { x: p.x, y: p.y };
+                });
+            }
+        } catch (e) { }
+
+        const clampPct = v => Math.max(0, Math.min(100, v));
+        function currentPos() {
+            return partyState.pos[partyState.level] || { ...levelById(partyState.level).start };
+        }
+        function placeToken() {
+            const p = currentPos();
+            partyToken.style.left = p.x + '%';
+            partyToken.style.top = p.y + '%';
+        }
+        function savePartyState() {
+            try { localStorage.setItem(PARTY_KEY, JSON.stringify(partyState)); } catch (e) { }
+        }
+
+        // map switcher
+        function setLevel(id) {
+            const lvl = levelById(id);
+            if (!lvl) return;
+            partyState.level = id;
+            if (mapImg.getAttribute('src') !== lvl.img) mapImg.setAttribute('src', lvl.img);
+            mapImg.alt = lvl.label + ' map';
+            levelTabs.querySelectorAll('button').forEach(btn => {
+                const on = btn.dataset.level === id;
+                btn.setAttribute('aria-pressed', on);
+                btn.style.borderColor = on ? 'var(--accent)' : '';
+                btn.style.color = on ? 'var(--accent)' : '';
+            });
+            document.querySelectorAll('.lvl-panel').forEach(panel => {
+                const p = panel.dataset.panel;
+                panel.classList.toggle('hide', p !== 'all' && p !== id);
+            });
+            placeToken();
+            savePartyState();
+        }
+
+        if (levels.length > 1) {
+            levels.forEach(l => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.level = l.id;
+                btn.textContent = l.label;
+                btn.addEventListener('click', () => setLevel(l.id));
+                levelTabs.appendChild(btn);
+            });
+        } else {
+            levelTabs.remove();
+        }
+
+        partyToken.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            partyToken.setPointerCapture(e.pointerId);
+            partyToken.classList.add('dragging');
+        });
+        partyToken.addEventListener('pointermove', e => {
+            if (!partyToken.hasPointerCapture(e.pointerId)) return;
+            const r = mapWrap.getBoundingClientRect();
+            partyState.pos[partyState.level] = {
+                x: clampPct((e.clientX - r.left) / r.width * 100),
+                y: clampPct((e.clientY - r.top) / r.height * 100)
+            };
+            placeToken();
+        });
+        const endDrag = e => {
+            if (!partyToken.classList.contains('dragging')) return;
+            partyToken.classList.remove('dragging');
+            savePartyState();
+        };
+        partyToken.addEventListener('pointerup', endDrag);
+        partyToken.addEventListener('pointercancel', endDrag);
+
+        const resetPartyBtn = document.getElementById('resetParty');
+        if (resetPartyBtn) resetPartyBtn.addEventListener('click', () => {
+            delete partyState.pos[partyState.level];
+            placeToken();
+            savePartyState();
+        });
+
+        setLevel(partyState.level);
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const openPopups = [...popupContainer.querySelectorAll('.popup')];
+            if (!openPopups.length) return;
+            openPopups.sort((a, b) =>
+                Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex)
+            )[0].remove();
+        });
+    </script>
+
+</body>
+
+</html>
