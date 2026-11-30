@@ -41,7 +41,7 @@ const ADV = {
     "0203": { url: '', name: 'Rimewastes: The Singing Ice' },
     "0204": { url: '', name: 'Rotbark: The Grey Ring' },
     "0205": { url: '', name: 'Rotbark: The Grey Ring' },
-    "0206": { url: '', name: 'Rotbark: The Grey Ring' },
+    "0206": { url: 'adv/0206.html', name: 'Rotbark: The Sanguine Sepulcher' },
     "0207": { url: '', name: 'Rotbark: Red Moss Hollow' },
     "0208": { url: '', name: 'Rotbark: The Twin Gate' },
     "0209": { url: '', name: 'Rotbark: The Twin Gate' },
