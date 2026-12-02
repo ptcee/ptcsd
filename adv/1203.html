@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+    <title>The Brigands of Bristleback Burrow</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #222;
+            --ink: #eeecea;
+            --muted: #b4b3b2;
+            --bolden: #c59279;
+            --line: #4d4c4c;
+            --accent: #dec0a4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #1d1d1d;
+            border-bottom: 1px solid var(--line);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 12px 0 0;
+            letter-spacing: .03em;
+            font-family: "Pirata One", system-ui;
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 5px;
+            margin-top: 5px;
+            color: var(--accent);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input {
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 8px 10px;
+            min-width: 190px
+        }
+
+        button {
+            cursor: pointer;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 7px 10px;
+            height: 35px;
+        }
+
+        button:hover {
+            background: var(--line);
+        }
+
+        main {
+            padding: 16px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+        }
+
+        .summ {
+            font-size: 10px;
+
+            p {
+                margin: 0 5px;
+            }
+        }
+
+        #legend {
+            display: flex;
+            flex-direction: column;
+            width: min(100%, 900px);
+            margin: 0 auto;
+            margin-top: 10px;
+        }
+
+        .map-wrap {
+            position: relative;
+            width: min(100%, 900px);
+            box-shadow: 0 8px 32px var(--panel);
+            line-height: 0;
+        }
+
+        .map-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .instructions {
+            max-width: 900px;
+            margin: 12px auto;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #room-list {
+            max-width: 900px;
+            margin: 14px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+
+            button {
+                width: 33%;
+                margin-top: 3px;
+            }
+        }
+
+        .room-chip {
+            font-size: 13px;
+        }
+
+        .popup {
+            position: fixed;
+            z-index: 10;
+            left: calc(50% - 210px);
+            top: 90px;
+            width: min(420px, calc(100vw - 20px));
+            max-height: calc(100vh - 110px);
+            background: var(--panel);
+            border: 1px solid var(--muted);
+            border-radius: 8px;
+            box-shadow: 0 16px 48px var(--bg);
+            display: none;
+            overflow: hidden;
+            resize: both;
+            min-width: 280px;
+            min-height: 180px;
+        }
+
+        .popup.open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-head {
+            background: var(--line);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .popup-head strong {
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .popup-head button {
+            padding: 3px 9px;
+        }
+
+        .popup-body {
+            padding: 14px;
+            overflow: auto;
+            line-height: 1.5;
+        }
+
+        .popup-body h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin: 16px 0 6px;
+        }
+
+        .popup-body p {
+            margin: 0 0 10px;
+        }
+
+        .popup-body ul {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        .popup-body li {
+            margin: 0 0 7px;
+        }
+
+        strong {
+            color: var(--bolden);
+        }
+
+        .stats {
+            white-space: pre-wrap;
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            padding: 10px;
+            margin-top: 12px;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .popup-body li.no-bullet {
+            list-style: none;
+        }
+
+        .party-token {
+            position: absolute;
+            z-index: 4;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--ink);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--bolden), 0 3px 10px var(--bg);
+            display: grid;
+            place-items: center;
+            font: 800 15px/1 system-ui, sans-serif;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            padding: 0;
+        }
+
+        .party-token:hover {
+            background: var(--bolden);
+        }
+
+        .party-token.dragging {
+            cursor: grabbing;
+            box-shadow: 0 0 0 3px var(--bolden), 0 6px 16px var(--bg);
+        }
+
+        .extrabtns {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            display: none;
+        }
+
+        .rngenc {
+            width: 20%;
+            padding-right: 10px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 10px;
+            }
+
+            td,
+            th {
+                border: 1px solid var(--ink);
+                padding: 8px;
+            }
+
+            tr:nth-child(even) {
+                background-color: var(--panel);
+            }
+
+            tr:hover {
+                background-color: var(--line);
+            }
+        }
+
+        .btmsection {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* check then delete from inline */
+        #levelTabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        @media(max-width:600px) {
+            main {
+                padding: 8px;
+            }
+
+            header {
+                position: static;
+            }
+
+            .popup {
+                left: 10px !important;
+                top: 80px !important;
+                width: calc(100vw - 20px);
+                max-height: 75vh;
+                resize: vertical;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>The Brigands of Bristleback Burrow</h1><span id="levelTabs" role="group"></span><input id="search" placeholder="Find a room or keyword..."><button id="reset">Close Pops</button>
+    </header>
+    <main>
+        <div class="top">
+            <div class="rngenc">
+                <div class="summ">
+                    <p><strong>Danger.</strong> Risky. (2 rds and after walking into room with a goblin veteran or Bristleback hyena.)</p>
+                    <p><strong>Light.</strong> A dim, flickering torchlight barely illuminates most rooms. The mines are in total darkness with dark-adapted denizens.</p>
+                    <p><strong>NPCs.</strong> See the goblin and bandit generator in Other Info.</p>
+                    <p><strong>Mutiny.</strong> Each time you roll on the burrow table after the first, add a cumulative +1 to the result. After the Mutiny! encounter has occurred, switch to d6 and reset the counter.</p>
+                    <p><strong>Graveyard Approach. </strong>(d6, once per hour of travel)</p>
+                </div>
+                <div class="lvl-panel" data-panel="all">
+                    <h2>Random Encounters</h2>
+                    <table>
+                        <tr>
+                            <th>d6</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>A blizzard rolls in. Tracks are erased: DC 12 WIS or the party loses the route for 1d4 hours</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>1d4 <strong>winter wolves</strong> shadow the party, trailing the herd</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>1d2 Shatter-Tooth <strong>ogre</strong> scouts hunt for escaped goblins among the bones</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>2d4 Bristleback <strong>goblins</strong> return from a raid with a freed Runt-Grown Goblin</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>The bones shift or the ice cracks: DC 12 DEX or 1d6 damage</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>A stray <strong>mammoth</strong> herd crosses the graveyard</td>
+                        </tr>
+                    </table>
+                    <p><strong>Burrow (d4, Mutiny)</strong></p>
+                    <table>
+                        <tr>
+                            <th>d4</th>
+                            <th>details (duplicate results of 7+ use result 6)</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>1d4 curious <strong>goblins</strong> come asking questions</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Wall torches go out. Goblins re-light in 2d6 rds</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>2d4 goblin scouts return from watching the ogre town with 2d10 gp of scavenged loot each. 1:6; roll on treasure table</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>1d4 savage Bristleback <strong>hyenas</strong> escape from Area 9, attacking anyone they come across</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>1d4 wary goblin <strong>veterans</strong> come patrolling</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>2d6 <strong>skeletons</strong> crawl out of the pit in Area 7</td>
+                        </tr>
+                        <tr>
+                            <td>7+</td>
+                            <td><strong>Mutiny!</strong> (see The Instigator in Other Info)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="map-wrap" id="mapWrap">
+                    <img id="mapImg" src="adv-maps/Bristleback-burrow.png" alt="Dungeon map">
+
+                    <button class="party-token" id="partyToken" type="button" title="Drag to move the party">⚔️</button>
+                </div>
+                <div id="legend">
+                    <div class="extrabtns">
+                        <button class="hide">Random Encounter Table</button>
+                        <button class="statblocks">Statblocks</button>
+                    </div>
+                    <div id="room-list">
+                        <button class="room-chip" data-room="1">Area 1: Temple Hall</button>
+                <button class="room-chip" data-room="2">Area 2: Temple Shrine</button>
+                <button class="room-chip" data-room="3">Area 3: Temple Crypt</button>
+                <button class="room-chip" data-room="4">Area 4: Goblin Storage</button>
+                <button class="room-chip" data-room="5">Area 5: Goblin Lair</button>
+                <button class="room-chip" data-room="6">Area 6: Goblin Kitchen</button>
+                <button class="room-chip" data-room="7">Area 7: Main Hall</button>
+                <button class="room-chip" data-room="8">Area 8: Warlord's Study</button>
+                <button class="room-chip" data-room="9">Area 9: Warlord's Kennel</button>
+                <button class="room-chip" data-room="10">Area 10: Warlord's Throne</button>
+                <button class="room-chip" data-room="11">Area 11: Warlord's Vault</button>
+                <button class="room-chip" data-room="12">Area 12: Flooded Mines</button>
+                <div class="btmsection">
+                            <div class="other">
+                        <h2>OTHER INFO</h2>
+                        <p><em>A goblin war camp hidden in a mammoth graveyard in the Rimewastes. A 1st-3rd level adventure.</em></p>
+
+                        <h3>Background.</h3>
+                        <p>Once a series of interconnected mining tunnels, an old mine, Bristleback Burrow has gone through many inhabitants ranging from priests to warlords with each leaving a mark on its construction. Now it serves as the war camp of the Bristleback goblin clan, who fled south from the Ogres of the Rimewastes.</p>
+                        <p>The clan is trying to muster a force strong enough to storm the Shatter-Tooth shanty town and free the Runt-Grown Goblins held as pack mules and emergency rations. The Bristlebacks are kin to the Runt-Grown, and their scouts know where the ogres keep them.</p>
+                        <p>Tensions are high. Reenk and his veterans don't like how Derrig is leading the clan, and plans are already in motion to change that.</p>
+                        <h3>The Mammoth Graveyard.</h3>
+                        <p>The burrow lies beneath a valley of bleached mammoth bones where herds go to die. The ogres treat it as ill-luck ground. Goblin cairns, tusk marks, and steam vents show the way in to those who know how to read them.</p>
+                        <p><strong>Temple (Area 1).</strong> The carved temple doors are hidden behind the arch of a giant mammoth ribcage.</p>
+                        <p><strong>Storage (Area 4).</strong> A cargo lift hidden among a stand of upright tusks beside a frozen river descends into a natural cavern.</p>
+                        <p><strong>Kitchen (Area 6).</strong> A narrow, hidden chimney vents out of a mound of bones on the side of a rocky hill.</p>
+                        <p><strong>Mines (Area 12).</strong> A submerged ice-melt tunnel leads to the river. The southern tunnel opens up to a boarded-up mine entrance.</p>
+                        <h3>Burrow Look and Feel.</h3>
+                        <p><strong>Temple.</strong> The cracked alabaster walls and vaulted ceilings give the impression of past beauty. Its azure motifs and expertly carved pillars are a stark reminder of its lost splendor.</p>
+                        <p><strong>Burrow.</strong> Cramped and muddy vermin-infested hallways with the lingering stench of urine and body odor. Goblin voices echo from the gloom as flickering torchlight emanates from intermittent wall sconces.</p>
+                        <p><strong>Mines.</strong> These winding, abandoned ivory tunnels are pitch black and full of cobwebs. Strange shadows seem to flicker and disappear in the eerie silence as a cold breeze flutters.</p>
+                        <h3>Factions and Combat.</h3>
+                        <p><strong>The Boss.</strong> Derrig is a craven goblin boss whose penchant for cruel punishments has caused a rift in his late father's clan. He is afraid of the ogres and wants hired outsiders to carry out the rescue. His two loyal gnoll bodyguards protect him with fervor and fight to the death. One is with Derrig in Area 3, the other resides over the throne in Area 10. Derrig flees through a secret tunnel if in danger.</p>
+                        <p><strong>The Right Hand.</strong> Reenk is a cunning and manipulative goblin shaman whose ultimate goal is becoming clan leader. He sees the rescue as his path to power. He resides in Area 8 attempting to cast a ritual. Backed up by several loyal goblin veterans who control Areas 4-8. Retreats through the Area 4 tunnel if outnumbered.</p>
+                        <p><strong>The Instigator.</strong> Keira is an ambitious and patient doppelganger, secretly forming a mutiny within the clan so she can take off with the contents of the hidden vault. Until then, she resides in Area 10, drinking. Each normal goblin has a 3:6 chance to be in on the mutiny. Once it starts, the mutineers attack Areas 8-10 while Keira secretly breaks into Area 11 and then tries to escape in the chaos. Flees with as much loot as possible if threatened.</p>
+                        <p><strong>The Undead.</strong> Helga Blackmantle was once the old ivory mine's foreman. Now an undead wight, she seeks the return of her treasured stone tablet, stolen by Derrig. Resides in Area 12 searching for more miners to raise as skeletons. Retreats behind her minions if threatened.</p>
+                        <p><strong>Penelope.</strong> A blind, sweet-natured ogre chef in the kitchen (Area 6). She is a Shatter-Tooth outcast, cast out for her blindness and taken in by the goblins. She knows the shanty town's layout and defenses.</p>
+                        <h3>Approach.</h3>
+                        <p>The Bristleback clan is in turmoil as its leaders vie for power and the rank-and-file dread the inevitable confrontation.</p>
+                        <p>Goblins will think that any outsiders are hired mercenaries at first glance. Mutineers will assume that any outsiders have been brought in for the mutiny. Goblin veterans will seek to steer or use any outsiders for Reenk's ultimate goal. Derrig and his gnolls are outmatched and will happily pay for outsider help.</p>
+                        <h3>Muster Track (optional).</h3>
+                        <p>Track how many fighters the clan can field. Start at 2. At the end of the adventure, 5+ means the clan marches united, 3-4 means it marches half-strength, and 0-2 means it fractures.</p>
+                        <p><strong>+2</strong> The mutiny never begins (Keira is exposed or killed first).</p>
+                        <p><strong>+1</strong> Derrig and Reenk both survive and agree to share command.</p>
+                        <p><strong>+1</strong> Helga's tablet is returned, ending the undead threat and opening the mines as a base.</p>
+                        <p><strong>+1</strong> Penelope's knowledge of the shanty town is shared with the clan.</p>
+                        <p><strong>-1</strong> The party leaves the clan leaderless (both Derrig and Reenk dead).</p>
+                        <h3>Rumors (d6).</h3>
+                        <p>1. The burrow is rife with secret tunnels.</p>
+                        <p>2. The goblin boss wears a magical iron crown.</p>
+                        <p>3. The Bristleback clan is famously fond of traps.</p>
+                        <p>4. Undead stalk the abandoned ivory mines below.</p>
+                        <p>5. The old warlord had a vault brimming with gold. Past inhabitants hid many treasures that have never been uncovered.</p>
+                        <p>6. The Bristlebacks are gathering swords to free the Runt-Grown Goblins from the ogres.</p>
+                        <h3>Hooks.</h3>
+                        <p><strong>Refugees.</strong> Runt-Grown Goblins reach Frostholm and whisper of a goblin clan in the bones that wants to fight the ogres.</p>
+                        <p><strong>An emissary.</strong> A Bristleback goblin hires swords at a Frostholm tavern, pays in silver, and gives directions to the graveyard.</p>
+                        <p><strong>Proof of life.</strong> The Frostbite Goblins at Winter's Edge want proof that the Runt-Grown still live. The Bristlebacks can supply it.</p>
+                        <h3>Treasure.</h3>
+                        <p>Where the keys say to roll on the treasure table, use the Shadowdark treasure tables.</p>
+                        <h3>Boon of Beherit (2d6).</h3>
+                        <p>2: +2 to Constitution stat or +1 to spellcasting.</p>
+                        <p>3-7: +1d4 to maximum hitpoints.</p>
+                        <p>8-11: Gain advantage on CON death timer rolls.</p>
+                        <p>12: Choose one option or 2 points to distribute to any stats.</p>
+                        <h3>Pact Slate of Beherit.</h3>
+                        <p>A broken and chipped stone tablet with infernal writing and streaks of dried blood. <strong>Effect:</strong> Stamp your finger in your blood onto the tablet. Upon each death, return to life with 1 HP after 1d4 hours. <strong>Curse:</strong> Lose 1d4 CON each return. When you return with 0 CON, become a wight.</p>
+                        <h3>Goblin and Bandit Generator (d8).</h3>
+                        <p>1. Giznak / Willem. Hunched / Hobbled. Sneaky / Deceptive.</p>
+                        <p>2. Sniggle / Aldric. Big-nosed / Warty. Greedy / Cunning.</p>
+                        <p>3. Blagruk / Beatrice. Bug-eyed / Squinty. Curious / Scheming.</p>
+                        <p>4. Skritter / Hugo. Chubby / Toothless. Cowardly / Prankish.</p>
+                        <p>5. Snibbles / Mabel. Pale-skinned / Lanky. Timid / Cautious.</p>
+                        <p>6. Zizgag / Cedric. Long-limbed / Malnourished. Evasive / Forgetful.</p>
+                        <p>7. Glint / Osmund. One-eyed / Scarred. Erratic / Shy.</p>
+                        <p>8. Blim / Agatha. Sharp-toothed / Barefoot. Scheming / Arrogant.</p>
+                        <h3>Creatures.</h3>
+                        <h4>Animated Armor</h4>
+                        <div class="stats">AC 15, HP 11, ATK 1 longsword +3 (1d8), MV near, S +3, D -1, C +2, I -1, W +1, Ch +0, AL C, LV 2.
+Statue. When standing still, looks exactly like a suit of armor.</div>
+                        <h4>Bandit</h4>
+                        <div class="stats">AC 11 (leather), HP 4, ATK 1 club +1 (1d4) or 1 shortbow (far) +0 (1d4), MV near, S +1, D +0, C +0, I -1, W +0, Ch -1, AL C, LV 1.
+Ambush. Deal an extra die of damage when undetected.</div>
+                        <h4>Gnoll</h4>
+                        <div class="stats">AC 12 (leather), HP 10, ATK 1 spear (close/near) +1 (1d6) or 1 longbow (far) +1 (1d8), MV near, S +1, D +1, C +1, I -1, W +0, Ch -1, AL C, LV 2.
+Rage. 1/day, immune to morale checks, +1d4 damage (3 rounds).</div>
+                        <h4>Goblin</h4>
+                        <div class="stats">AC 11, HP 5, ATK 1 club +0 (1d4) or 1 shortbow (far) +1 (1d4), MV near, S +0, D +1, C +1, I -1, W -1, Ch -2, AL C, LV 1.
+Keen Senses. Can't be surprised.</div>
+                        <h4>Goblin Veteran</h4>
+                        <div class="stats">AC 13 (chainmail), HP 10, ATK 1 bastard sword +2 (1d10) or 1 crossbow (far) +0 (1d6), MV near, S +2, D +0, C +2, I -1, W +0, Ch -1, AL C, LV 2.
+Keen Senses. Can't be surprised.</div>
+                        <h4>Hyena, Bristleback</h4>
+                        <div class="stats">AC 10, HP 4, ATK 1 bite +0 (1d6), MV near, S +0, D +0, C +0, I -2, W +1, Ch -2, AL C, LV 1.
+Quills. When a melee attack misses you, the attacker suffers 1d4 damage.</div>
+                        <h4>Skeleton Miner</h4>
+                        <div class="stats">AC 10, HP 11, ATK 1 pickaxe +1 (1d6), MV near, S +1, D +0, C +2, I -2, W +0, Ch -1, AL C, LV 2.
+Undead. Immune to morale checks.</div>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+    <div id="popupContainer"></div>
+
+    <script>
+        const levels = [
+            {
+                "id": "main",
+                "label": "Bristleback Burrow",
+                "img": "adv-maps/Bristleback-burrow.png",
+                "start": {
+                    "x": 50,
+                    "y": 50
+                }
+            }
+        ];
+        const levelById = id => levels.find(l => l.id === id);
+
+        const rooms = {
+            "1": {
+                "level": "main",
+                "name": "Temple Hall",
+                "description": "**Creatures.** A group of small, green humanoids in a heated argument. **Walls.** Bas-relief carvings of knights on horseback. **Pillars.** Blue motifs on cracked marble.",
+                "bullets": [
+                    "**Entrance.** The temple doors are carved into the hillside, hidden behind the arch of a giant mammoth ribcage.",
+                    "**Goblins.** Four. Were sent to paint scary war images and threats on the walls. Arguing over what to paint and where.",
+                    "▶ **NPCs.** Grubnash (bulging eyes), Ooble (big belly), Skraggit (burned fingers), Ugrok (aggressive, tattooed face).",
+                    "**Buckets.** Four. Charcoal paint.",
+                    "**Pillars.** Three pillars have their motif slightly off pattern. Rotating each back into place opens a concealed floor tile.",
+                    "▶ **Compartment.** Hides Forbearance, a magical silver shield with a winged crown motif. The wielder can 1/day negate all damage from a single attack."
+                ],
+                "stats": ""
+            },
+            "2": {
+                "level": "main",
+                "name": "Temple Shrine",
+                "description": "**Statue.** Stalwart woman in full plate holding a longsword with both hands. **Walls.** Blue mosaic art depicting knights. **Cages.** A putrid stench wafts from ramshackle cages.",
+                "bullets": [
+                    "**Sword.** Azure hilt, lionhead pommel (70 gp).",
+                    "▶ Stuck in the statue's grasp.",
+                    "**Mosaic.** A yelling knight has a hidden crevice in the mouth. Deep inside is a hidden lever which quietly slides the knight mosaic aside, revealing Area 4.",
+                    "**Cages.** Two, open. Each contains two collared Bristleback hyenas chained and hungrily snarling."
+                ],
+                "stats": ""
+            },
+            "3": {
+                "level": "main",
+                "name": "Temple Crypt",
+                "description": "**Creatures.** A crowned goblin lounges on silk pillows atop a raised dais next to a tall brown-furred bodyguard and two goblin servants. **Coffins.** Stone. Blue mosaic lids.",
+                "bullets": [
+                    "**Boss Derrig.** Lavender and cinnamon perfume. Drinking wine and eating cheese.",
+                    "▶ Wears Purity, an iron crown capable of casting Shield of Faith 1/day.",
+                    "▶ Knows that Reenk is planning a coup but afraid to act while morale is low.",
+                    "▶ Is willing to pay handsomely for killing Reenk and his goblin veteran lackeys, and for outsiders to lead the raid on the ogres.",
+                    "**Fang.** Gnoll bodyguard (eye-patch, dour). Use the gnoll statistics.",
+                    "**Servants.** Nabz (klepto), Krid (docile).",
+                    "**Coffins.** Two, open. Skeleton in ruined knight gear in each. Hidden under one is Virtue, a Bag of Holding magically inert while held by a non-lawful character."
+                ],
+                "stats": "Goblin Boss (Derrig). AC 14 (chainmail), HP 20, ATK 1 spear (close/near) +3 (1d6), MV near, S +2, D +1, C +2, I -1, W +0, Ch +1, AL C, LV 4.\nKeen Senses. Can't be surprised."
+            },
+            "4": {
+                "level": "main",
+                "name": "Goblin Storage",
+                "description": "**Room.** A hectic cargo area full of crates and humans bustling about, supervised by a foreman and goblin veteran. **Tunnel.** Strong breeze blows in from the adjoining cave.",
+                "bullets": [
+                    "**Cargo lift.** A cargo lift hidden among a stand of upright mammoth tusks beside a frozen river descends into a natural cavern.",
+                    "**Ukoz.** Goblin veteran (scarred lips, sleepy).",
+                    "**Humans.** Trikk (foreman, bossy) ordering around four vapid bandits (smugglers and fences working the Frostholm road) stacking crates.",
+                    "**Cargo.** 16 variously sized crates. Each crate has 4d4 of the following goods:",
+                    "▶ 1. Salt (5 sp each). 2. Wool cloth (10 gp each). 3. Carved ivory (4 gp each). 4. Herbs (1 sp each).",
+                    "▶ 5. Furs (5 gp each). 6. Dyes (2 gp each). 7. Tea (5 sp each). 8. Lamp oil flasks (3 gp each)."
+                ],
+                "stats": ""
+            },
+            "5": {
+                "level": "main",
+                "name": "Goblin Lair",
+                "description": "**Room.** Small group of goblins sit on a floor covered in straw and punctured hyena pelts. **Smell.** Rancid urine and rotten food.",
+                "bullets": [
+                    "**Goblins.** Toe (no shoes), Snot (no nose), Squib (mumbles incoherently).",
+                    "▶ Huddled together, eating and grumbling about too short breaks.",
+                    "▶ Release hyenas if threatened.",
+                    "**Wall.** 2 Bristleback hyenas collared to short chains spiked into the wall.",
+                    "**False Door.** Locked, DC 15 DEX to pick or DC 12 STR to force.",
+                    "▶ **Trapped.** Acid spills from a tipped bucket overhead. DC 18 DEX or 1d4."
+                ],
+                "stats": ""
+            },
+            "6": {
+                "level": "main",
+                "name": "Goblin Kitchen",
+                "description": "**Creatures.** A hulking humanoid stirs a large cauldron while a pair of goblins sneak about. **Hole.** Opens into murky water 20' down.",
+                "bullets": [
+                    "**Chimney.** A narrow, hidden chimney vents out of a mound of bones on the side of a rocky hill.",
+                    "**Ogre Chef.** Penelope (blind, sweet, grandmotherly, protective of kitchen). A Shatter-Tooth outcast, cast out for her blindness. She knows the shanty town's layout and defenses.",
+                    "**Goblins.** Taz (deceptive), Gurt (simple).",
+                    "▶ Trying to steal a snack and sneak away.",
+                    "**Wall.** Bucket and 20' pole, each tied to a rope sit next to the hole.",
+                    "▶ 2 skeletons lie in the water, skulls eerily bobbing and hands grabbing anything."
+                ],
+                "stats": "Ogre (Penelope). AC 9, HP 30, ATK 2 ladle +6 (2d4), MV near, S +4, D -1, C +3, I -2, W -2, Ch -2, AL C, LV 6."
+            },
+            "7": {
+                "level": "main",
+                "name": "Main Hall",
+                "description": "**Creatures.** Armed goblins fend off an undead skeleton clambering out of a pit. **Room.** Filthy stone chamber held aloft by decorated pillars and stone walls.",
+                "bullets": [
+                    "**Goblins.** Uhb (fierce) and Zap (timid) fend off a climbing skeleton while next to them, Garl (mad genius) resets a floor trap.",
+                    "**Pit.** Collapsed mining tunnels full of rubble and corpses. Outer edges are 10' deep, concaving to 20' at the center. Circled by a stone floor and a dingy wood balustrade.",
+                    "▶ **Tunnel.** Connects to Area 12 via a narrow tunnel hidden in deep shadows where a group of 4 skeletons wander aimlessly.",
+                    "**Pillars.** Strung with 1-3 bodies, each with a sign stating “thief” or “trespasser” etc.",
+                    "**False Doors.** Locked, DC 15 DEX to pick or DC 12 STR to force.",
+                    "▶ **Trapped.** Acid spills from a tipped bucket overhead. DC 18 DEX or 1d4."
+                ],
+                "stats": ""
+            },
+            "8": {
+                "level": "main",
+                "name": "Warlord's Study",
+                "description": "**Creatures.** A lanky goblin in a leather cap scribbles chalk on the floor. **Room.** A plush study with a pair of standing plate armor sets flanking a desk and bookshelf.",
+                "bullets": [
+                    "**Reenk.** Hurriedly finishing the vengeful spirit summoning for the other armor set.",
+                    "▶ Offers to give one animated armor in exchange for killing Derrig but will immediately betray them afterward.",
+                    "**Veterans.** Blight (maimed), Gnarl (fanatic).",
+                    "**Plate Armor.** One is an animated armor under Reenk's control. Worth 130 gp each.",
+                    "**Study.** Writing supplies, map of the burrow, a cheap, leather-bound spellbook with a wand motif on the cover. Contains detect magic, feather fall and magic missile.",
+                    "**Bookshelf.** Moldy leather ledgers and an unfinished manuscript “Being a Warlord”.",
+                    "▶ **Behind.** Locked leather tube (DC 12 DEX) containing a scroll of fixed object."
+                ],
+                "stats": "Goblin Shaman (Reenk). AC 12 (leather), HP 19, ATK 1 staff +0 (1d4) or 1 spell +3, MV near, S +0, D +1, C +1, I +0, W +2, Ch +1, AL C, LV 4.\nKeen Senses. Can't be surprised.\nBug Brain (WIS spell). DC 13. Near range, one target. Target's INT drops to 1 for 1d4 rounds.\nSkitter (WIS spell). DC 12. Self. Climb like a spider for 5 rounds.\nStink Bomb (WIS spell). DC 12. One target within far 2d4 damage and DC 12 CON or DISADV on next check / attack."
+            },
+            "9": {
+                "level": "main",
+                "name": "Warlord's Kennel",
+                "description": "**Room.** A pungent stench of urine and filth wafts out of stalls on either side of the room. **Noise.** Loud snarling and banging coming from large crates with heavy locks.",
+                "bullets": [
+                    "**Crates.** Six. Each barely contain the 1d4 rabid Bristleback hyenas locked inside.",
+                    "▶ **Inside.** 1 crate has a gold and jade scarab pin (20 gp) buried in excrement.",
+                    "▶ **Scraps.** Various bones and rotten food lie scattered around the crates.",
+                    "▶ **Troughs.** Two, filled with pungent water."
+                ],
+                "stats": ""
+            },
+            "10": {
+                "level": "main",
+                "name": "Warlord's Throne",
+                "description": "**Noise.** Raucous laughter and clinking cups. **Party.** Merry goblins drink and dance on tables. **Throne.** A battered and brooding gnoll sits on the once majestic stone throne.",
+                "bullets": [
+                    "**Claw.** Gnoll bodyguard (sharpened claws, hates parties). Retreats through secret tunnel to warn Derrig if trouble starts.",
+                    "**Table 1.** 5 belligerent goblins share a whole barrel of ale atop the table.",
+                    "▶ Zog (dancing), Grik (tired), Snik (yelling), Draz (crawling), Fiz (banging a beat).",
+                    "▶ **Under.** Two more ale barrels (10 gp each).",
+                    "**Table 2.** 3 goblins huddled in conversation.",
+                    "▶ Nix (looking around), Grub (trying to eat a snack), Keira (recruiting mutineers).",
+                    "▶ **Under.** Two kegs of lamp oil (5 flasks each), 8 torches and a crowbar.",
+                    "**Table 3.** 2 goblin veterans gambling and drinking around a war table, their weapons heaped atop it.",
+                    "▶ Grime (never washes), Snatch (freakishly long arms). Both are drunk (DISADV).",
+                    "▶ **Under.** An ivory horn mug carved with rams charging each other (35 gp).",
+                    "▶ **Map.** Old war map with crude goblin plans doodled and scribbled all over, including routes toward the ogre shanty town."
+                ],
+                "stats": "Doppelganger (Keira). AC 12, HP 20, ATK 1 dagger (close/near) +2 (1d4), MV near, S +1, D +2, C +2, I +1, W +0, Ch +4, AL C, LV 4.\nChange Shape. In place of attacks, transform into any similarly-sized humanoid.\nTelepathy. Can secretly hear the surface thoughts of all humanoids within near."
+            },
+            "11": {
+                "level": "main",
+                "name": "Warlord's Vault",
+                "description": "**Walls.** Chipped red paint covered in vulgar goblin scribbles and drawings. **Treasure.** An opulent chest overflowing with loot. **Armor.** An old armor stand draped with furs.",
+                "bullets": [
+                    "**False Door.** Locked, DC 15 DEX to pick or DC 12 STR to force.",
+                    "▶ **Trapped.** Acid spills from a tipped bucket overhead. DC 18 DEX or 1d4.",
+                    "**Chest.** Open. 70 gp, 520 sp, 3 statuettes of a lady, a knight and a horse (30 gp each).",
+                    "▶ **False Bottom.** Contains a broken and chipped stone tablet with dried blood and strange writing. This is the stolen Pact Slate of Beherit.",
+                    "**Armor Stand.** Beneath the furs hangs a dead goblin wearing the Raging Conqueror's Armor, a +1 chainmail. Curse: suffer 2d4 damage when donned. Wearer may suffer 1d4 to re-roll a failed attack.",
+                    "▶ **Furs.** 4 Bristleback hyena furs in pristine condition (5 gp each).",
+                    "▶ **Goblin.** This was Darig, Derrig's father. He wears a gold toe ring (10 gp) in his boot."
+                ],
+                "stats": ""
+            },
+            "12": {
+                "level": "main",
+                "name": "Flooded Mines",
+                "description": "**Tunnels.** Claustrophobic and winding tunnels full of rubble and cobwebs. **Senses.** Eerie silence, ephemeral dancing shadows and an uncharacteristic cold.",
+                "bullets": [
+                    "**Entrances.** A submerged ice-melt tunnel leads to the river. The southern tunnel opens up to a boarded-up mine entrance.",
+                    "**Dead-ends.** 2d4 mismatched skeletal miners held up with rotting ligaments and armed with pickaxes.",
+                    "▶ **Skeletons.** Silently looking for more bones for Helga to re-animate. Lazily attack the living unless they carry pickaxes or otherwise look like miners.",
+                    "**Flooded Tunnels.** Eastern tunnels are on average 5' deep with another 3' above the water. 5 lost skeletons hide beneath the water, their skulls poking out slightly.",
+                    "**Helga.** An undead female human (wight) wearing mining attire and wielding a sharpened thigh-bone pickaxe.",
+                    "▶ Is willing to grant the PCs a Boon of Beherit in exchange for retrieving her missing tablet, hidden by the goblins.",
+                    "▶ **Tablet.** Discreetly hopes that the tablet has some way for her to reverse her fate and become human again.",
+                    "▶ **Minions.** Surrounded by 10 skeletons that blindly follow her every command."
+                ],
+                "stats": "Wight Foreman (Helga). AC 11, HP 15, ATK 1 pickaxe +3 (1d6) and 1 life drain +3, MV near, S +3, D +1, C +2, I +1, W +0, Ch +3, AL C, LV 3.\nGreater Undead. Immune to morale checks. Only damaged by silver or magical sources.\nLife Drain. 1d4 CON damage. Death if reduced to 0 CON."
+            }
+        };
+        const popupContainer = document.getElementById('popupContainer');
+        let popupZIndex = 20;
+        let popupOffset = 0;
+
+        function createPopup(titleText, contentBuilder) {
+            const popup = document.createElement('section');
+            popup.className = 'popup open';
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'false');
+
+            const head = document.createElement('div');
+            head.className = 'popup-head';
+
+            const title = document.createElement('strong');
+            title.textContent = titleText;
+
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close popup');
+            close.addEventListener('click', () => popup.remove());
+
+            const body = document.createElement('div');
+            body.className = 'popup-body';
+
+            head.append(title, close);
+            popup.append(head, body);
+            popupContainer.appendChild(popup);
+
+            // cascade popups
+            const offset = (popupOffset++ % 2) * 28;
+            popup.style.left = `${offset}px`;
+            popup.style.top = `${offset}px`;
+            popup.style.zIndex = ++popupZIndex;
+
+            contentBuilder(body);
+            makeDraggable(popup, head);
+
+            popup.addEventListener('pointerdown', () => {
+                popup.style.zIndex = ++popupZIndex;
+            });
+
+            return popup;
+        }
+
+        function makeDraggable(popup, handle) {
+            let dragging = false;
+            let dx = 0;
+            let dy = 0;
+
+            handle.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                popup.style.zIndex = ++popupZIndex;
+                const rect = popup.getBoundingClientRect();
+                dx = e.clientX - rect.left;
+                dy = e.clientY - rect.top;
+                popup.style.left = rect.left + 'px';
+                popup.style.top = rect.top + 'px';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const maxX = window.innerWidth - popup.offsetWidth;
+                const maxY = window.innerHeight - 45;
+                popup.style.left = Math.max(0, Math.min(maxX, e.clientX - dx)) + 'px';
+                popup.style.top = Math.max(0, Math.min(maxY, e.clientY - dy)) + 'px';
+            });
+
+            handle.addEventListener('pointerup', () => dragging = false);
+            handle.addEventListener('pointercancel', () => dragging = false);
+        }
+
+        // turn **word** bold
+        function fmt(el, text) {
+            text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+                if (i % 2) {
+                    const b = document.createElement('strong');
+                    b.textContent = part;
+                    el.appendChild(b);
+                } else if (part) {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function openRoom(id) {
+            const r = rooms[id];
+            if (!r) return;
+
+            if (r.level) setLevel(r.level);
+
+            createPopup('Area ' + id + ': ' + r.name, body => {
+                const p = document.createElement('p');
+                fmt(p, r.description);
+                body.appendChild(p);
+
+                const ul = document.createElement('ul');
+                r.bullets.forEach(item => {
+                    const li = document.createElement('li');
+                    fmt(li, item.trim());
+                    if (li.textContent.startsWith('▶')) li.classList.add('no-bullet');
+                    if (li.textContent.startsWith('▷')) {
+                        li.classList.add('no-bullet');
+                        li.style.marginLeft = '18px';
+                    }
+                    ul.appendChild(li);
+                });
+                if (r.bullets.length) {
+                    const h = document.createElement('h3');
+                    h.textContent = 'Room key';
+                    body.appendChild(h);
+                    body.appendChild(ul);
+                }
+
+                if (r.stats) {
+                    const sh = document.createElement('h3');
+                    sh.textContent = 'Creature / special stats';
+                    body.appendChild(sh);
+
+                    const pre = document.createElement('div');
+                    pre.className = 'stats';
+                    pre.textContent = r.stats;
+                    body.appendChild(pre);
+                }
+            });
+        }
+
+        // can probably dump this, just open toolbox
+        const statblocks = [];
+        function openStatblocks() {
+            const popup = createPopup('Statblocks', body => {
+                statblocks.forEach(s => {
+                    const h = document.createElement('h3');
+                    h.textContent = s.name;
+                    body.appendChild(h);
+
+                    const d = document.createElement('p');
+                    const em = document.createElement('em');
+                    em.textContent = s.description;
+                    d.appendChild(em);
+                    body.appendChild(d);
+
+                    const l = document.createElement('p');
+                    fmt(l, s.line);
+                    body.appendChild(l);
+
+                    s.traits.forEach(t => {
+                        const p = document.createElement('p');
+                        fmt(p, t);
+                        body.appendChild(p);
+                    });
+                });
+            });
+            popup.style.width = 'min(620px, calc(100vw - 20px))';
+        }
+
+        document.querySelectorAll('[data-room]').forEach(el => {
+            el.addEventListener('click', () => openRoom(el.dataset.room));
+        });
+
+        document.querySelector('.statblocks').addEventListener('click', openStatblocks);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            popupContainer.replaceChildren();
+        });
+
+        const search = document.getElementById('search');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            document.querySelectorAll('.room-chip').forEach(el => {
+                const r = rooms[el.dataset.room], text = ('Area ' + el.dataset.room + ' ' + r.name + ' ' + r.description + ' ' + r.bullets.join(' ') + ' ' + r.stats).toLowerCase();
+                el.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        });
+        // map levels and party token
+        const PARTY_KEY = 'Bristleback-burrow-party-state';
+        const mapWrap = document.getElementById('mapWrap');
+        const mapImg = document.getElementById('mapImg');
+        const partyToken = document.getElementById('partyToken');
+        const levelTabs = document.getElementById('levelTabs');
+        const partyState = { level: levels[0].id, pos: {} };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(PARTY_KEY));
+            if (saved) {
+                if (levelById(saved.level)) partyState.level = saved.level;
+                levels.forEach(l => {
+                    const p = saved.pos && saved.pos[l.id];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) partyState.pos[l.id] = { x: p.x, y: p.y };
+                });
+            }
+        } catch (e) { }
+
+        const clampPct = v => Math.max(0, Math.min(100, v));
+        function currentPos() {
+            return partyState.pos[partyState.level] || { ...levelById(partyState.level).start };
+        }
+        function placeToken() {
+            const p = currentPos();
+            partyToken.style.left = p.x + '%';
+            partyToken.style.top = p.y + '%';
+        }
+        function savePartyState() {
+            try { localStorage.setItem(PARTY_KEY, JSON.stringify(partyState)); } catch (e) { }
+        }
+
+        // map switcher
+        function setLevel(id) {
+            const lvl = levelById(id);
+            if (!lvl) return;
+            partyState.level = id;
+            if (mapImg.getAttribute('src') !== lvl.img) mapImg.setAttribute('src', lvl.img);
+            mapImg.alt = lvl.label + ' map';
+            levelTabs.querySelectorAll('button').forEach(btn => {
+                const on = btn.dataset.level === id;
+                btn.setAttribute('aria-pressed', on);
+                btn.style.borderColor = on ? 'var(--accent)' : '';
+                btn.style.color = on ? 'var(--accent)' : '';
+            });
+            document.querySelectorAll('.lvl-panel').forEach(panel => {
+                const p = panel.dataset.panel;
+                panel.classList.toggle('hide', p !== 'all' && p !== id);
+            });
+            placeToken();
+            savePartyState();
+        }
+
+        if (levels.length > 1) {
+            levels.forEach(l => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.level = l.id;
+                btn.textContent = l.label;
+                btn.addEventListener('click', () => setLevel(l.id));
+                levelTabs.appendChild(btn);
+            });
+        } else {
+            levelTabs.remove();
+        }
+
+        partyToken.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            partyToken.setPointerCapture(e.pointerId);
+            partyToken.classList.add('dragging');
+        });
+        partyToken.addEventListener('pointermove', e => {
+            if (!partyToken.hasPointerCapture(e.pointerId)) return;
+            const r = mapWrap.getBoundingClientRect();
+            partyState.pos[partyState.level] = {
+                x: clampPct((e.clientX - r.left) / r.width * 100),
+                y: clampPct((e.clientY - r.top) / r.height * 100)
+            };
+            placeToken();
+        });
+        const endDrag = e => {
+            if (!partyToken.classList.contains('dragging')) return;
+            partyToken.classList.remove('dragging');
+            savePartyState();
+        };
+        partyToken.addEventListener('pointerup', endDrag);
+        partyToken.addEventListener('pointercancel', endDrag);
+
+        const resetPartyBtn = document.getElementById('resetParty');
+        if (resetPartyBtn) resetPartyBtn.addEventListener('click', () => {
+            delete partyState.pos[partyState.level];
+            placeToken();
+            savePartyState();
+        });
+
+        setLevel(partyState.level);
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const openPopups = [...popupContainer.querySelectorAll('.popup')];
+            if (!openPopups.length) return;
+            openPopups.sort((a, b) =>
+                Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex)
+            )[0].remove();
+        });
+    </script>
+
+</body>
+
+</html>
