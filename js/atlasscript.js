@@ -223,7 +223,7 @@ const ADV = {
     "1118": { url: '', name: 'Blightcreep: The Breathing Bog' },
     "1201": { url: '', name: 'Rimewastes: The Frozen Parade' },
     "1202": { url: '', name: 'Rimewastes: The Frozen Parade' },
-    "1203": { url: '', name: 'Rimewastes: The Frozen Parade' },
+    "1203": { url: 'adv/1203.html', name: 'Rimewastes: Bristleback Burrow' },
     "1204": { url: '', name: 'Emerald Wood: The Windfall Scar' },
     "1205": { url: '', name: 'Emerald Wood: The Windfall Scar' },
     "1206": { url: '', name: 'Emerald Wood: The Windfall Scar' },
