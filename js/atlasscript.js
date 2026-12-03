@@ -181,7 +181,7 @@ const ADV = {
     "0913": { url: '', name: 'Blightcreep: The Black Sap Grove' },
     "0914": { url: '', name: 'Blightcreep: The Burning Mire' },
     "0915": { url: '', name: 'Blightcreep: The Burning Mire' },
-    "0916": { url: '', name: 'Blightcreep: The Moss Cathedral' },
+    "0916": { url: 'adv/0916.html', name: 'Blightcreep: The Silent Cathedral' },
     "0917": { url: '', name: 'Blightcreep: The Moss Cathedral' },
     "0918": { url: '', name: 'Blightcreep: The Rootwalks' },
     "1001": { url: '', name: 'Rimewastes: The Dice Field' },
