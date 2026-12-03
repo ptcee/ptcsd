@@ -7373,7 +7373,7 @@ const MONSTERS = [
             }
         );
 
-    /* ---------- Pinned monsters ---------- */
+    /* ---------- pinned monsters ---------- */
 
     const PIN_KEY = "shadowdarkToolboxPinnedMonsters";
     const pinnedWrap = document.getElementById("pinnedMonsters");
@@ -7528,6 +7528,7 @@ const MONSTERS = [
             pin.hp = Math.max(0, (pin.hp === null ? 0 : pin.hp) - 1);
             refreshHp(el, pin, true);
             savePinned();
+            updateMoraleWarning();
         });
 
         el.querySelector(".pin-hp-plus").addEventListener("click", () => {
@@ -7536,6 +7537,7 @@ const MONSTERS = [
             pin.hp = next;
             refreshHp(el, pin, true);
             savePinned();
+            updateMoraleWarning();
         });
 
         curInput.addEventListener("input", () => {
@@ -7543,6 +7545,7 @@ const MONSTERS = [
             pin.hp = v === null ? null : Math.max(0, v);
             refreshHp(el, pin, false);
             savePinned();
+            updateMoraleWarning();
         });
 
         curInput.addEventListener("change", () => {
@@ -7551,6 +7554,7 @@ const MONSTERS = [
             }
             refreshHp(el, pin, true);
             savePinned();
+            updateMoraleWarning();
         });
 
         let maxBeforeEdit = pin.maxHp;
@@ -7564,6 +7568,7 @@ const MONSTERS = [
             pin.maxHp = v === null ? null : Math.max(0, v);
             refreshHp(el, pin, false);
             savePinned();
+            updateMoraleWarning();
         });
 
         maxInput.addEventListener("change", () => {
@@ -7577,6 +7582,7 @@ const MONSTERS = [
             maxBeforeEdit = pin.maxHp;
             refreshHp(el, pin, true);
             savePinned();
+            updateMoraleWarning();
         });
 
         note.addEventListener("input", () => {
@@ -7587,9 +7593,39 @@ const MONSTERS = [
         return el;
     }
 
+    const moraleWarning = document.getElementById("moraleWarning");
+
+    function updateMoraleWarning() {
+        if (pinned.length === 0) {
+            moraleWarning.style.display = "none";
+            return;
+        }
+    
+        let showWarning = false;
+    
+        if (pinned.length === 1) {
+            const pin = pinned[0];
+            showWarning =
+                pin.hp !== null &&
+                pin.maxHp > 0 &&
+                pin.hp <= pin.maxHp / 2;
+    
+        } else {
+            const downCount = pinned.filter(
+                pin => pin.hp !== null && pin.hp <= 0
+            ).length;
+    
+            showWarning = downCount >= Math.ceil(pinned.length / 2);
+        }
+    
+        moraleWarning.style.display = showWarning ? "inline-block" : "none";
+    }
+
     function renderPinned() {
         pinnedWrap.innerHTML = "";
         pinnedCount.textContent = pinned.length ? `(${pinned.length})` : "";
+
+        updateMoraleWarning();
 
         if (!pinned.length) {
             pinnedWrap.innerHTML =
@@ -7597,10 +7633,32 @@ const MONSTERS = [
             return;
         }
 
+        const warning = document.createElement("div");
+        warning.id = "moraleWarning";
+        warning.textContent = "ROLL MORALE! DC 15 WIS.";
+        warning.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 3px 0px;
+            background: #7a2929;
+            color: #fff;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            width: 400px;
+        `;
+        pinnedWrap.style.position = "relative";
+        pinnedWrap.appendChild(warning);
+
         const grid = document.createElement("div");
         grid.className = "pinned-grid";
         pinned.forEach(pin => grid.appendChild(buildPinCard(pin)));
         pinnedWrap.appendChild(grid);
+
+        updateMoraleWarning();
     }
 
     document
