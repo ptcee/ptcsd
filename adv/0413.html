@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+    <title>The Quiet Shrine</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #222;
+            --ink: #eeecea;
+            --muted: #b4b3b2;
+            --bolden: #cec3c1;
+            --line: #4d4c4c;
+            --accent: #b7c1ec;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #1d1d1d;
+            border-bottom: 1px solid var(--line);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 12px 0 0;
+            letter-spacing: .03em;
+            font-family: "Pirata One", system-ui;
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 5px;
+            margin-top: 5px;
+            color: var(--accent);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input {
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 8px 10px;
+            min-width: 190px
+        }
+
+        button {
+            cursor: pointer;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 7px 10px;
+            height: 35px;
+        }
+
+        button:hover {
+            background: var(--line);
+        }
+
+        main {
+            padding: 16px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+        }
+
+        .summ {
+            font-size: 10px;
+
+            p {
+                margin: 0 5px;
+            }
+        }
+
+        #legend {
+            display: flex;
+            flex-direction: column;
+            width: min(100%, 900px);
+            margin: 0 auto;
+            margin-top: 10px;
+        }
+
+        .map-wrap {
+            position: relative;
+            width: min(100%, 900px);
+            box-shadow: 0 8px 32px var(--panel);
+            line-height: 0;
+        }
+
+        .map-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .instructions {
+            max-width: 900px;
+            margin: 12px auto;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #room-list {
+            max-width: 900px;
+            margin: 14px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+
+            button {
+                width: 33%;
+                margin-top: 3px;
+            }
+        }
+
+        .room-chip {
+            font-size: 13px;
+        }
+
+        .popup {
+            position: fixed;
+            z-index: 10;
+            left: calc(50% - 210px);
+            top: 90px;
+            width: min(420px, calc(100vw - 20px));
+            max-height: calc(100vh - 110px);
+            background: var(--panel);
+            border: 1px solid var(--muted);
+            border-radius: 8px;
+            box-shadow: 0 16px 48px var(--bg);
+            display: none;
+            overflow: hidden;
+            resize: both;
+            min-width: 280px;
+            min-height: 180px;
+        }
+
+        .popup.open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-head {
+            background: var(--line);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .popup-head strong {
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .popup-head button {
+            padding: 3px 9px;
+        }
+
+        .popup-body {
+            padding: 14px;
+            overflow: auto;
+            line-height: 1.5;
+        }
+
+        .popup-body h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin: 16px 0 6px;
+        }
+
+        .popup-body p {
+            margin: 0 0 10px;
+        }
+
+        .popup-body ul {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        .popup-body li {
+            margin: 0 0 7px;
+        }
+
+        strong {
+            color: var(--bolden);
+        }
+
+        .stats {
+            white-space: pre-wrap;
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            padding: 10px;
+            margin-top: 12px;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .popup-body li.no-bullet {
+            list-style: none;
+        }
+
+        .party-token {
+            position: absolute;
+            z-index: 4;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--ink);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--bolden), 0 3px 10px var(--bg);
+            display: grid;
+            place-items: center;
+            font: 800 15px/1 system-ui, sans-serif;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            padding: 0;
+        }
+
+        .party-token:hover {
+            background: var(--bolden);
+        }
+
+        .party-token.dragging {
+            cursor: grabbing;
+            box-shadow: 0 0 0 3px var(--bolden), 0 6px 16px var(--bg);
+        }
+
+        .extrabtns {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            display: none;
+        }
+
+        .rngenc {
+            width: 20%;
+            padding-right: 10px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 10px;
+            }
+
+            td,
+            th {
+                border: 1px solid var(--ink);
+                padding: 8px;
+            }
+
+            tr:nth-child(even) {
+                background-color: var(--panel);
+            }
+
+            tr:hover {
+                background-color: var(--line);
+            }
+        }
+
+        .btmsection {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* check then delete from inline */
+        #levelTabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        @media(max-width:600px) {
+            main {
+                padding: 8px;
+            }
+
+            header {
+                position: static;
+            }
+
+            .popup {
+                left: 10px !important;
+                top: 80px !important;
+                width: calc(100vw - 20px);
+                max-height: 75vh;
+                resize: vertical;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>The Quiet Shrine</h1><span id="levelTabs" role="group"></span><input id="search" placeholder="Find a room or keyword..."><button id="reset">Close Pops</button>
+    </header>
+    <main>
+        <div class="top">
+            <div class="rngenc">
+                <div class="summ">
+                    <p><strong>Danger Level.</strong> 1-5, 12: Unsafe. (3rds)</p>
+                    <p><strong>Danger Level.</strong> 6-11: Risky. (2rds)</p>
+                    <p><strong>Light.</strong> Total darkness unless stated otherwise.</p>
+                </div>
+                <div class="lvl-panel" data-panel="all">
+                    <h2>Random Encounters</h2>
+                    <table>
+                        <tr>
+                            <th>d6</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>The darkness swallows all sound. <strong>Magical silence</strong> reigns for 1d4 rounds</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>A <strong>tremor</strong> from Mount Pyreheart. Dust drifts down, steam hisses from cracks, and stone grinds somewhere above</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>A distant <strong>rockfall</strong> and a sulfur-scented gust extinguish all torches</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>A <strong>swarm of bats</strong> billows toward you, trying to reach the surface</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>A <strong>gray ooze</strong> emerges from a crack in the stone, attracted by torchlight</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>A hungry <strong>cave brute</strong> bursts from the ground in a shower of rock</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="map-wrap" id="mapWrap">
+                    <img id="mapImg" src="adv-maps/quietshrine.png" alt="Dungeon map">
+
+                    <button class="party-token" id="partyToken" type="button" title="Drag to move the party">⚔️</button>
+                </div>
+                <div id="legend">
+                    <div class="extrabtns">
+                        <button class="statblocks">Statblocks</button>
+                    </div>
+                    <div id="room-list">
+                        <button class="room-chip" data-room="0">Entrance: Cliffside Entrance</button>
+                        <button class="room-chip" data-room="1">Area 1: Antechamber of the Faithful</button>
+                        <button class="room-chip" data-room="2">Area 2: Vestibule of Quiet Watchers</button>
+                        <button class="room-chip" data-room="3">Area 3: The Silent Warden</button>
+                        <button class="room-chip" data-room="4">Area 4: Shrine of Ord</button>
+                        <button class="room-chip" data-room="5">Area 5: The Sacred Well</button>
+                        <button class="room-chip" data-room="6">Area 6: Gouged Cave</button>
+                        <button class="room-chip" data-room="7">Area 7: Weird Water</button>
+                        <button class="room-chip" data-room="8">Area 8: Cave Brute Lair</button>
+                        <button class="room-chip" data-room="9">Area 9: Subterranean Pool</button>
+                        <button class="room-chip" data-room="10">Area 10: Burrowed Sinkhole</button>
+                        <button class="room-chip" data-room="11">Area 11: Myconid Shrine</button>
+                        <button class="room-chip" data-room="12">Area 12: Secret Tomb of Thordran</button>
+                        <div class="btmsection">
+                            <div class="other">
+                                <h2>OTHER INFO</h2>
+                                <p><em>Silence is a prayer here. Break it, and the mountain answers.</em></p>
+
+                                <h3>Background.</h3>
+                                <p>Nearly three centuries ago, <strong>Clan Hammerhand</strong> carved this shrine-tomb into a cliff at the foot of the <strong>Cinder Peaks</strong>, where the last of a rich emerald vein, blessed by <strong>Ord the Unbending</strong>, ran out above <strong>Brightscale Basin</strong>. It was a shrine, a tomb for the lorekeeper <strong>Thordran Gemwarden</strong>, and a retreat for silent study. When the <strong>War of Earth's Flame</strong> broke the Hammerhands, no guardians remained.</p>
+                                <p>Decades later, a rogue <strong>duergar</strong> outfit, broken away from their clan, came up from <strong>Deephome</strong> hunting relics and emeralds. They found the upper halls undisturbed and dug into the sealed depths, opening fissures in the bedrock. Something worse climbed out. <strong>Cave Brutes</strong> slaughtered the duergar and claimed the shrine as a lair, collapsing parts of it. Tremors from Mount Pyreheart now come more often, and the wards are failing.</p>
+
+                                <h3>General Features.</h3>
+                                <p>Shrine walls are flawlessly fitted granite. Small rooms and halls are about 8 ft tall, larger chambers 20 ft. Floors are smooth, with a few worn sections. Caves are moist limestone with stalactites, rimstone pools, and rubble gouged by claws. Map squares are 5 ft.</p>
+
+                                <h3>Hooks.</h3>
+                                <p><strong>Ord's Warning.</strong> Tremors from the Cinder Peaks have unearthed dwarven stonework bearing Ord's rune. A dwarf priest of Ord believes the god stirs in protest at some buried desecration and seeks brave souls to investigate.</p>
+                                <p><strong>A Lost Relic.</strong> A treasure haul contains a damaged ledger from the War of Earth's Flame. It reveals the resting place of <strong>Ord's Arbiter</strong>, buried with Lorekeeper Thordran Gemwarden.</p>
+                                <p><strong>A Quiet Death.</strong> A dwarf missionary vanishes seeking an ancient shrine. Days later his corpse is found floating in the warm shallows of Brightscale Basin, rent by massive claws, clutching a sodden map to "The Quiet Shrine".</p>
+
+                                <h3>Rumors (d6).</h3>
+                                <p><strong>1.</strong> "It is said that what is given in silence, Ord returns in kind."</p>
+                                <p><strong>2.</strong> "My granda' tol' me the Quiet Shrine is where the ol' Lorekeeper hid Ord's Arbiter from the Blightstone clan."</p>
+                                <p><strong>3.</strong> "Ord's rituals are all so boring! Who has the patience for a minute's silence every time?"</p>
+                                <p><strong>4.</strong> "The lizardfolk of Reedhaven won't fish beneath those cliffs. They say the fog goes quiet there."</p>
+                                <p><strong>5.</strong> "Dwarven pilgrims once used to pass this way. They had a strange habit of binding their mouths. Something about a vow of silence."</p>
+                                <p><strong>6.</strong> "I heard the shrine was buried in an earthquake. We still get tremors from time to time, and more often since the dragon woke."</p>
+
+                                <h3>Cave Brute.</h3>
+                                <p>Sandy carapace, serrated mandibles like scimitars, two rows of eyes.</p>
+                                <div class="stats">AC 14, HP 28, ATK 2 claw +5 (1d8) and 1 mandible +5 (1d10), MV near (burrow), S +4, D +1, C +1, I -3, W +1, Ch -3, AL N, LV 6. Bewilder. Creatures within near that see its eyes, DC 12 CHA at start of their turn or dazed and no action.</div>
+                                <h3>Cave Brute Matriarch.</h3>
+                                <p>Plated chitin, iron-hard claws, half again as big as her kin.</p>
+                                <div class="stats">AC 14, HP 40, ATK 2 claw +5 (1d10) and 1 mandible +5 (1d12), MV near (burrow), S +5, D +1, C +1, I -3, W +1, Ch -3, AL N, LV 6. Bewilder as above.</div>
+                                <h3>Gray Ooze.</h3>
+                                <div class="stats">AC 11, HP 9, ATK 1 tentacle +2 (d6), MV near (climb), S +1, D +1, C +0, I -4, W -3, Ch -4, AL N, LV 2. Impervious. Immune to acid, cold, fire. Corrosive. Non-magical metal that touches it dissolves on a d6 roll of 1-3.</div>
+                                <h3>Water Elemental.</h3>
+                                <div class="stats">AC 15, HP 29, ATK 3 slam +6 (2d6) or 1 whirlpool, MV double near (swim), S +4, D +2, C +2, I -2, W +1, Ch -2, AL N, LV 6. Impervious. Only damaged by magical sources. Whirlpool. All within close DC 15 STR or immobilized inside it (treat as underwater). DC 15 STR on turn to escape.</div>
+                                <h3>Bat Swarm.</h3>
+                                <div class="stats">AC 12, HP 18, ATK 3 bite +2 (1d6), MV near (fly), S -3, D +2, C +0, I -3, W +1, Ch -3, AL N, LV 4.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+    <div id="popupContainer"></div>
+
+    <script>
+        const levels = [
+            {
+                "id": "1f",
+                "label": "The Shrine",
+                "img": "adv-maps/quietshrine.png",
+                "start": {
+                    "x": 51,
+                    "y": 12
+                }
+            }
+        ];
+        const levelById = id => levels.find(l => l.id === id);
+
+        const rooms = {
+    "0": {
+        "level": "1f",
+        "name": "Cliffside Entrance",
+        "description": "Framed by roots, black volcanic glass, and the bones of the foothill, a broad dwarven portal yawns in the cliff face like a forgotten wound. Warm fog rolls up from Brightscale Basin far below and beads on the lichen-covered stone doors. A dwarven visage sits in their centre, its reliefs nearly lost to time. The world holds its breath. No birds sing here.",
+        "bullets": [
+            "**Clue.** Reliefs on the doors depict dwarves mining, forging, and praying silently to Ord. Their mouths are bound with scarves. One carving shows a dwarf pressing a gem to the carved stone face.",
+            "**Clue.** The arch bears a warning in Dwarven: \"Enter not without reverence.\"",
+            "**Interaction.** Touching a **gemstone** to the door's **depression** in silence unseals the entrance."
+        ],
+        "stats": ""
+    },
+    "1": {
+        "level": "1f",
+        "name": "Antechamber of the Faithful",
+        "description": "Cold air hangs heavy in this tiled chamber, where black and white stones alternate beneath your feet. Ancient murals adorn the walls. The silence is broken only by the whisper of dust and the faint scent of rust. Two duergar skeletons in soot-black leather lie slumped near the far wall, riddled with iron darts.",
+        "bullets": [
+            "**Hazard.** Pressure plates under **white tiles** trigger **iron dart traps** (**DC 12 DEX** or 2d10 damage, triggers once per 10 ft).",
+            "**Clue.** Holy runes of Ord mark only the **black tiles**.",
+            "**Clue.** Mural carvings show a dwarven pilgrimage, following constellations depicting holy runes of Ord."
+        ],
+        "stats": ""
+    },
+    "2": {
+        "level": "1f",
+        "name": "Vestibule of Quiet Watchers",
+        "description": "Dust thickens the air of this hall, muffling sound like snow. Tapestries droop heavy on the walls, flanking eastern and western doorways. Those to the west are grey with dust while those to the east are green with mildew from the damp Basin air. Opposite the entrance is a bas-relief of reverent priests preparing to enter the shrine, their images lost in grime. A shredded backpack lies abandoned, blood dried into its leather like old paint.",
+        "bullets": [
+            "**Clue.** Etched phrase on the bas-relief: \"The dead rest in the peace of Ord's silence.\"",
+            "**Clue.** The dwarves depicted bow their heads and ritually cover their mouths. They bind their feet with thick cloths.",
+            "**Treasure.** Within the torn backpack is a single dusty **gold coin** stamped with Dwarven runes.",
+            "**Treasure.** **Three tapestries**, covered in dust, embroidered with Dwarven prayers in silver and gold wire (**50 gp each**)."
+        ],
+        "stats": ""
+    },
+    "3": {
+        "level": "1f",
+        "name": "The Silent Warden",
+        "description": "Light catches on a bright quartz gemstone held by a towering statue of Ord in the form of a great dwarf. All around, carved frescoes cover the walls.",
+        "bullets": [
+            "**Clue.** The frescoes show dwarves dropping gems into a holy well in wordless prayer, or praying at an altar with heads bowed and mouths bound.",
+            "**Interaction.** The carvings reveal the **ritual** to consecrate the well in Area 5: offering a gem to the well in silence.",
+            "**Treasure.** The **quartz** is worth **50 gp**."
+        ],
+        "stats": ""
+    },
+    "4": {
+        "level": "1f",
+        "name": "Shrine of Ord",
+        "description": "The stone altar rests beneath a carving of Ord's symbol set with a finely cut emerald. A reverent hush clings to the air. Six statues of dwarven ancestors seem to watch as if waiting for a proper offering.",
+        "bullets": [
+            "**Hazard.** Interacting with the **altar** with anything other than reverent silence triggers booming **curses** from the statues. All within earshot suffer **deafness** for **2d4 rounds**. Roll **twice** on the random encounter table and pick the highest result.",
+            "**Clue.** Carvings on the walls of Area 3 hint at the proper **ritual**.",
+            "**Clue.** A **seam** in the rear wall and the faint **echo of dripping water** betray the presence of a **secret door**.",
+            "**Interaction.** Pressing the altar's **emerald** in reverent silence opens a **secret passage** to the south (Area 12).",
+            "**Treasure.** A **ceremonial chalice** inlaid with gold and silver sits on the altar (**40 gp**).",
+            "**Treasure.** The **emerald** in the altar is worth **150 gp**."
+        ],
+        "stats": ""
+    },
+    "5": {
+        "level": "1f",
+        "name": "The Sacred Well",
+        "description": "This domed hall reverberates with faint wet sloshing. The walls depict a bas-relief of a dwarf priest communing with a serpentine water spirit. In the centre, a wide stone well bubbles ominously. The water has a grayish tint and a bitter, rotten-egg scent of sulfur. Corpses of duergar litter the room, their hair white and their skin ashen. Deep gouges mar a hole in the southern wall.",
+        "bullets": [
+            "**Hazard.** A **Gray Ooze** dwells within the well. Ripples and smell betray its presence.",
+            "**Clue.** The withered corpses are **duergar** slain by **Cave Brutes**. Several are pitted and burned by something corrosive.",
+            "**Interaction.** Silently dropping a **gem** in the water will **cleanse the sacred well**.",
+            "**Treasure.** Most of the duergar equipment is corroded, though a suit of **chainmail** (**60 gp**) and a **greataxe** (**10 gp**) are still serviceable.",
+            "**Treasure.** Anyone searching **50 ft** down the well will discover dozens of uncut **emeralds** worth **500 gp** and a **silver bowl** worth **50 gp**."
+        ],
+        "stats": "Gray Ooze. A gelatinous gray mass of corrosive slime.\nAC 11, HP 9, ATK 1 tentacle +2 (d6), MV near (climb), S +1, D +1, C +0, I -4, W -3, Ch -4, AL N, LV 2. Impervious. Immune to damage from acid, cold, or fire. Corrosive. Non-magical metal that touches the ooze dissolves on a d6 roll of 1-3."
+    },
+    "6": {
+        "level": "1f",
+        "name": "Gouged Cave",
+        "description": "The worked stone gives way to a jagged cave of slick limestone, black glass shards, and shifting rubble. Huge three-clawed tracks mark the muddy floor, and the ceiling creaks ominously above. The air is colder here, filled with a rhythmic drip and the threat of collapse.",
+        "bullets": [
+            "**Hazard.** Loud noise or careless movement may cause a **rockfall** (**2d6 damage**; slow movement or stealth avoids it).",
+            "**Clue.** Claw marks suggest large bipedal creatures with three-clawed feet.",
+            "**Treasure.** A **dwarven prayer pendant** is under the rubble (**40 gp**). Whoever picks it up gains a **luck token**."
+        ],
+        "stats": ""
+    },
+    "7": {
+        "level": "1f",
+        "name": "Weird Water",
+        "description": "A shallow gour pool glows with soft, unnatural light and gives off lazy curls of warm steam, the same lukewarm water that feeds Brightscale Basin below. The ripples move without wind, and when disturbed, the surface rises into a shape like a serpent made of water.",
+        "bullets": [
+            "**Hazard.** The **Water Elemental** will defend the pool if attacked.",
+            "**Clue.** The Water Elemental speaks cryptically: \"Cleanse the well, defiled and tainted. Only then shall silence be brought to the enemies of Ord.\"",
+            "**Interaction.** If the party agrees to **cleanse the sacred well**, the Water Elemental will aid them against **Cave Brutes**, striking from any nearby water."
+        ],
+        "stats": "Water Elemental. A shimmering serpent of rippling water. It speaks with a voice like the sweep of tide on the shore.\nAC 15, HP 29, ATK 3 slam +6 (2d6) or 1 whirlpool, MV double near (swim), S +4, D +2, C +2, I -2, W +1, Ch -2, AL N, LV 6. Impervious. Only damaged by magical sources. Whirlpool. All within close DC 15 STR or immobilized inside water elemental (treat as underwater). DC 15 STR on turn to escape."
+    },
+    "8": {
+        "level": "1f",
+        "name": "Cave Brute Lair",
+        "description": "A broad, uneven cavern stinks of rot and wet stone. Churned rock and bone form unnatural mounds. Two hulking, sand-coloured creatures, all carapace and claws, crouch amid gnawed corpses and clawed walls. A scrawny grey-skinned duergar sprawled on the floor at the far end twitches.",
+        "bullets": [
+            "**Hazard.** Two **Cave Brutes** lair here. They are territorial and attack anything that enters.",
+            "**Hazard.** The **duergar corpse** (the outfit's leader) is infested with **Rot Grubs** that leap into the flesh of anyone disturbing the body without precautions. **DC 12 CON** each round or take **1d6 damage**, until they have been burned away with at least **5 points of fire damage**. This will snuff out a torch used for this purpose.",
+            "**Treasure (on the corpse).**",
+            "▷ **Magic wand**, 3rd-tier spell (cursed), worth **250 gp**",
+            "▷ **Cloak** of spidersilk, worth **25 gp**",
+            "▷ Two **Potions of Healing**",
+            "▷ **90 gp** in a pouch",
+            "▷ **Platinum statuette** of Ord, worth **75 gp**",
+            "▷ Black steel **mace**, worth **5 gp**"
+        ],
+        "stats": "Cave Brute. Sandy carapace and serrated mandibles like scimitars. Long, bristly arms tipped with claws that can dig through stone and two rows of eyes.\nAC 14, HP 28, ATK 2 claw +5 (1d8) and 1 mandible +5 (1d10), MV near (burrow), S +4, D +1, C +1, I -3, W +1, Ch -3, AL N, LV 6. Bewilder. Creatures within near that see the cave brute's eyes, DC 12 CHA at start of their turn or dazed and no action."
+    },
+    "9": {
+        "level": "1f",
+        "name": "Subterranean Pool",
+        "description": "A wide, stone-rimmed pool fills the cavern, warm enough to steam in the cold air. Water drips from fungus formations on the ceiling like slow rain, rippling the surface. Half-submerged in the pool, an enormous creature drinks, its carapace sand-coloured and ridged. Bones lie among the rocks at the edge.",
+        "bullets": [
+            "**Hazard.** The **Cave Brute Matriarch** drinks here. She is larger than the others, with more strength and durability. If disturbed, she attacks with ferocity.",
+            "**Hazard.** There is a **1 in 6** chance each turn the dripping water **extinguishes torches** in this area.",
+            "**Clue.** A slow, rhythmic chuffing sound is heard: the matriarch's breath as she drinks. Deep gouges and claw marks line the walls."
+        ],
+        "stats": "Cave Brute Matriarch. A giant of plated chitin, iron-hard claws and mandibles long enough to bisect a horse. Half again as big as her lesser kin.\nAC 14, HP 40, ATK 2 claw +5 (1d10) and 1 mandible +5 (1d12), MV near (burrow), S +5, D +1, C +1, I -3, W +1, Ch -3, AL N, LV 6. Bewilder. Creatures within near that see the cave brute's eyes, DC 12 CHA at start of their turn or dazed and no action."
+    },
+    "10": {
+        "level": "1f",
+        "name": "Burrowed Sinkhole",
+        "description": "This cavern slopes down into a churned sinkhole strewn with pale, glistening eggs. The air smells of warm soil and decay. Splintered stones suggest something immense broke through from below.",
+        "bullets": [
+            "**Hazard.** Disturbing the **eggs** causes aggressive vibration and noise that draws **two Cave Brutes** from below. They arrive in **1d6 rounds** and attack immediately.",
+            "**Clue.** A crater-like hole in the center marks the point where the Cave Brutes first emerged from deeper tunnels, and where the duergar dig shafts broke into them.",
+            "**Treasure.** Among the broken stones lies a cracked dwarven **helm**. Inside is a purse with **60 gp** and a carved **holy symbol of Ord** worth **50 gp**. Whoever picks it up gains a **luck token**."
+        ],
+        "stats": ""
+    },
+    "11": {
+        "level": "1f",
+        "name": "Myconid Shrine",
+        "description": "A sickly fungal altar rises like twisted bone in the chamber's center. An alien sigil is etched into its rotted surface. Slashed and dismembered fungal creatures lie nearby, guardians cut down at its defense. The air is thick with drifting spores.",
+        "bullets": [
+            "**Hazard.** Disturbing the shrine triggers a cacophonous shrieking noise and a burst of **hallucinogenic spores** that linger in the air. **DC 12 CON** or suffer confusion and disorientation for **1d6 turns**. Those affected are unable to act reliably and have **Disadvantage** when this may impact a check.",
+            "**Clue.** Careful observation reveals these were **myconids**, intelligent fungal beings. Their posture in death suggests they tried to defend the shrine. They are known for cultivating **toxic spores**.",
+            "**Treasure.** Hidden in a hollow near the shrine's base is a wrapped bundle of three blocks of **Magical Incense**. Burning a block and inhaling it grants **+1 on spellcasting checks** for **6 turns**. Removing it without disturbing the shrine requires careful, deliberate action."
+        ],
+        "stats": ""
+    },
+    "12": {
+        "level": "1f",
+        "name": "Secret Tomb of Thordran Gemwarden",
+        "description": "This sealed tomb bears the sign of Ord, god of secrets, knowledge and serenity. A stone sarcophagus rests on a dais beneath a carved image of a well bearing Ord's symbol, with a shallow bowl set atop its lid. Mural carvings show a dwarven priest striking down duergar with a mighty warhammer and silencing their dark magic.",
+        "bullets": [
+            "**Hazard.** Opening the sarcophagus without filling the bowl with **sacred well water** triggers a hidden **glyph trap**: a booming sound erupts from the tomb, shaking the entire chamber. Anyone within 20 feet takes **4d10 bludgeoning damage** as stonework collapses, potentially sealing the tomb in rubble.",
+            "**Clue.** Carvings on the bowl depict a priest dipping a **chalice** into the **sacred well**.",
+            "**Clue.** Dust drifts from the ceiling, which cracks and groans ominously at the slightest sound.",
+            "**Thordran's Treasure (inside the sarcophagus).**",
+            "▷ **Ord's Arbiter**, a **+1 warhammer** engraved \"Strike in silence, stand in stone.\" Speaking these words allows the wielder to cast a magical **silence** lasting an hour on an opponent struck, once per day.",
+            "▷ A fine suit of **dwarven plate mail** (**200 gp**). It is very light and only takes up 2 gear slots.",
+            "▷ **250 gp** in ancient dwarven mint",
+            "▷ **Polished bronze tablet** showing Thordran cracking an anvil (art object, **100 gp**)",
+            "▷ A **silver censer** shaped like a skull (**50 gp**)"
+        ],
+        "stats": ""
+    }
+};
+        const popupContainer = document.getElementById('popupContainer');
+        let popupZIndex = 20;
+        let popupOffset = 0;
+
+        function createPopup(titleText, contentBuilder) {
+            const popup = document.createElement('section');
+            popup.className = 'popup open';
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'false');
+
+            const head = document.createElement('div');
+            head.className = 'popup-head';
+
+            const title = document.createElement('strong');
+            title.textContent = titleText;
+
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close popup');
+            close.addEventListener('click', () => popup.remove());
+
+            const body = document.createElement('div');
+            body.className = 'popup-body';
+
+            head.append(title, close);
+            popup.append(head, body);
+            popupContainer.appendChild(popup);
+
+            // cascade popups
+            const offset = (popupOffset++ % 2) * 28;
+            popup.style.left = `${offset}px`;
+            popup.style.top = `${offset}px`;
+            popup.style.zIndex = ++popupZIndex;
+
+            contentBuilder(body);
+            makeDraggable(popup, head);
+
+            popup.addEventListener('pointerdown', () => {
+                popup.style.zIndex = ++popupZIndex;
+            });
+
+            return popup;
+        }
+
+        function makeDraggable(popup, handle) {
+            let dragging = false;
+            let dx = 0;
+            let dy = 0;
+
+            handle.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                popup.style.zIndex = ++popupZIndex;
+                const rect = popup.getBoundingClientRect();
+                dx = e.clientX - rect.left;
+                dy = e.clientY - rect.top;
+                popup.style.left = rect.left + 'px';
+                popup.style.top = rect.top + 'px';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const maxX = window.innerWidth - popup.offsetWidth;
+                const maxY = window.innerHeight - 45;
+                popup.style.left = Math.max(0, Math.min(maxX, e.clientX - dx)) + 'px';
+                popup.style.top = Math.max(0, Math.min(maxY, e.clientY - dy)) + 'px';
+            });
+
+            handle.addEventListener('pointerup', () => dragging = false);
+            handle.addEventListener('pointercancel', () => dragging = false);
+        }
+
+        // turn **word** bold
+        function fmt(el, text) {
+            text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+                if (i % 2) {
+                    const b = document.createElement('strong');
+                    b.textContent = part;
+                    el.appendChild(b);
+                } else if (part) {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function openRoom(id) {
+            const r = rooms[id];
+            if (!r) return;
+
+            if (r.level) setLevel(r.level);
+
+            createPopup('Area ' + id + ': ' + r.name, body => {
+                const p = document.createElement('p');
+                fmt(p, r.description);
+                body.appendChild(p);
+
+                const ul = document.createElement('ul');
+                r.bullets.forEach(item => {
+                    const li = document.createElement('li');
+                    fmt(li, item.trim());
+                    if (li.textContent.startsWith('▶')) li.classList.add('no-bullet');
+                    if (li.textContent.startsWith('▷')) {
+                        li.classList.add('no-bullet');
+                        li.style.marginLeft = '18px';
+                    }
+                    ul.appendChild(li);
+                });
+                if (r.bullets.length) {
+                    const h = document.createElement('h3');
+                    h.textContent = 'Room key';
+                    body.appendChild(h);
+                    body.appendChild(ul);
+                }
+
+                if (r.stats) {
+                    const sh = document.createElement('h3');
+                    sh.textContent = 'Creature / special stats';
+                    body.appendChild(sh);
+
+                    const pre = document.createElement('div');
+                    pre.className = 'stats';
+                    pre.textContent = r.stats;
+                    body.appendChild(pre);
+                }
+            });
+        }
+
+        // can probably dump this, just open toolbox
+        const statblocks = [
+    {
+        "name": "Cave Brute",
+        "description": "Sandy carapace and serrated mandibles like scimitars.",
+        "line": "**AC** 14, **HP** 28, **ATK** 2 claw +5 (1d8) and 1 mandible +5 (1d10), **MV** near (burrow), **S** +4, **D** +1, **C** +1, **I** -3, **W** +1, **Ch** -3, **AL** N, **LV** 6",
+        "traits": [
+            "**Bewilder.** Creatures within near that see its eyes, DC 12 CHA at start of their turn or dazed and no action."
+        ]
+    },
+    {
+        "name": "Cave Brute Matriarch",
+        "description": "A giant of plated chitin, half again as big as her kin.",
+        "line": "**AC** 14, **HP** 40, **ATK** 2 claw +5 (1d10) and 1 mandible +5 (1d12), **MV** near (burrow), **S** +5, **D** +1, **C** +1, **I** -3, **W** +1, **Ch** -3, **AL** N, **LV** 6",
+        "traits": [
+            "**Bewilder.** As cave brute."
+        ]
+    },
+    {
+        "name": "Gray Ooze",
+        "description": "A gelatinous gray mass of corrosive slime.",
+        "line": "**AC** 11, **HP** 9, **ATK** 1 tentacle +2 (d6), **MV** near (climb), **S** +1, **D** +1, **C** +0, **I** -4, **W** -3, **Ch** -4, **AL** N, **LV** 2",
+        "traits": [
+            "**Impervious.** Immune to acid, cold, or fire.",
+            "**Corrosive.** Non-magical metal that touches the ooze dissolves on a d6 roll of 1-3."
+        ]
+    },
+    {
+        "name": "Water Elemental",
+        "description": "A shimmering serpent of rippling water.",
+        "line": "**AC** 15, **HP** 29, **ATK** 3 slam +6 (2d6) or 1 whirlpool, **MV** double near (swim), **S** +4, **D** +2, **C** +2, **I** -2, **W** +1, **Ch** -2, **AL** N, **LV** 6",
+        "traits": [
+            "**Impervious.** Only damaged by magical sources.",
+            "**Whirlpool.** All within close DC 15 STR or immobilized inside it (treat as underwater). DC 15 STR on turn to escape."
+        ]
+    },
+    {
+        "name": "Bat Swarm",
+        "description": "A flurry of leathery wings and screeching.",
+        "line": "**AC** 12, **HP** 18, **ATK** 3 bite +2 (1d6), **MV** near (fly), **S** -3, **D** +2, **C** +0, **I** -3, **W** +1, **Ch** -3, **AL** N, **LV** 4",
+        "traits": []
+    }
+];
+        function openStatblocks() {
+            const popup = createPopup('Statblocks', body => {
+                statblocks.forEach(s => {
+                    const h = document.createElement('h3');
+                    h.textContent = s.name;
+                    body.appendChild(h);
+
+                    const d = document.createElement('p');
+                    const em = document.createElement('em');
+                    em.textContent = s.description;
+                    d.appendChild(em);
+                    body.appendChild(d);
+
+                    const l = document.createElement('p');
+                    fmt(l, s.line);
+                    body.appendChild(l);
+
+                    s.traits.forEach(t => {
+                        const p = document.createElement('p');
+                        fmt(p, t);
+                        body.appendChild(p);
+                    });
+                });
+            });
+            popup.style.width = 'min(620px, calc(100vw - 20px))';
+        }
+
+        document.querySelectorAll('[data-room]').forEach(el => {
+            el.addEventListener('click', () => openRoom(el.dataset.room));
+        });
+
+        document.querySelector('.statblocks').addEventListener('click', openStatblocks);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            popupContainer.replaceChildren();
+        });
+
+        const search = document.getElementById('search');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            document.querySelectorAll('.room-chip').forEach(el => {
+                const r = rooms[el.dataset.room], text = ('Area ' + el.dataset.room + ' ' + r.name + ' ' + r.description + ' ' + r.bullets.join(' ') + ' ' + r.stats).toLowerCase();
+                el.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        });
+        // map levels and party token
+        const PARTY_KEY = 'quiet-shrine-party-state';
+        const mapWrap = document.getElementById('mapWrap');
+        const mapImg = document.getElementById('mapImg');
+        const partyToken = document.getElementById('partyToken');
+        const levelTabs = document.getElementById('levelTabs');
+        const partyState = { level: levels[0].id, pos: {} };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(PARTY_KEY));
+            if (saved) {
+                if (levelById(saved.level)) partyState.level = saved.level;
+                levels.forEach(l => {
+                    const p = saved.pos && saved.pos[l.id];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) partyState.pos[l.id] = { x: p.x, y: p.y };
+                });
+            }
+        } catch (e) { }
+
+        const clampPct = v => Math.max(0, Math.min(100, v));
+        function currentPos() {
+            return partyState.pos[partyState.level] || { ...levelById(partyState.level).start };
+        }
+        function placeToken() {
+            const p = currentPos();
+            partyToken.style.left = p.x + '%';
+            partyToken.style.top = p.y + '%';
+        }
+        function savePartyState() {
+            try { localStorage.setItem(PARTY_KEY, JSON.stringify(partyState)); } catch (e) { }
+        }
+
+        // map switcher
+        function setLevel(id) {
+            const lvl = levelById(id);
+            if (!lvl) return;
+            partyState.level = id;
+            if (mapImg.getAttribute('src') !== lvl.img) mapImg.setAttribute('src', lvl.img);
+            mapImg.alt = lvl.label + ' map';
+            levelTabs.querySelectorAll('button').forEach(btn => {
+                const on = btn.dataset.level === id;
+                btn.setAttribute('aria-pressed', on);
+                btn.style.borderColor = on ? 'var(--accent)' : '';
+                btn.style.color = on ? 'var(--accent)' : '';
+            });
+            document.querySelectorAll('.lvl-panel').forEach(panel => {
+                const p = panel.dataset.panel;
+                panel.classList.toggle('hide', p !== 'all' && p !== id);
+            });
+            placeToken();
+            savePartyState();
+        }
+
+        if (levels.length > 1) {
+            levels.forEach(l => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.level = l.id;
+                btn.textContent = l.label;
+                btn.addEventListener('click', () => setLevel(l.id));
+                levelTabs.appendChild(btn);
+            });
+        } else {
+            levelTabs.remove();
+        }
+
+        partyToken.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            partyToken.setPointerCapture(e.pointerId);
+            partyToken.classList.add('dragging');
+        });
+        partyToken.addEventListener('pointermove', e => {
+            if (!partyToken.hasPointerCapture(e.pointerId)) return;
+            const r = mapWrap.getBoundingClientRect();
+            partyState.pos[partyState.level] = {
+                x: clampPct((e.clientX - r.left) / r.width * 100),
+                y: clampPct((e.clientY - r.top) / r.height * 100)
+            };
+            placeToken();
+        });
+        const endDrag = e => {
+            if (!partyToken.classList.contains('dragging')) return;
+            partyToken.classList.remove('dragging');
+            savePartyState();
+        };
+        partyToken.addEventListener('pointerup', endDrag);
+        partyToken.addEventListener('pointercancel', endDrag);
+
+        const resetPartyBtn = document.getElementById('resetParty');
+        if (resetPartyBtn) resetPartyBtn.addEventListener('click', () => {
+            delete partyState.pos[partyState.level];
+            placeToken();
+            savePartyState();
+        });
+
+        setLevel(partyState.level);
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const openPopups = [...popupContainer.querySelectorAll('.popup')];
+            if (!openPopups.length) return;
+            openPopups.sort((a, b) =>
+                Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex)
+            )[0].remove();
+        });
+    </script>
+
+</body>
+
+</html>
