@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
-    <script src="js/toolscript.js" defer></script>
+    <script src="../js/toolscript.js" defer></script>
     <title>Shadowdark Toolbox</title>
     <style>
         :root {
@@ -697,6 +697,29 @@
             resize: vertical;
         }
 
+        .pinned-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: .6rem;
+        }
+
+        .pinned-heading h3 {
+            margin: 0;
+        }
+
+        #moraleWarning {
+            display: none;
+            padding: 1px 5px;
+            background: #7a2929;
+            color: white;
+            border-radius: 4px;
+            font-size: .75rem;
+            font-weight: bold;
+            letter-spacing: .04em;
+        }
+
 
         .landmark-result {
             line-height: 1.5;
@@ -932,6 +955,7 @@
             #torch-time {
                 font-size: 1.65rem;
             }
+
             .twoby {
                 flex-wrap: wrap;
             }
@@ -1012,7 +1036,10 @@
             </article>
 
             <div class="pinned-section">
-                <h3>Pinned Monsters <span id="pinnedCount"></span></h3>
+                <div class="pinned-heading">
+                    <h3>Pinned Monsters <span id="pinnedCount"></span></h3>
+                    <span id="moraleWarning">MORALE CHECK! DC 15 WIS.</span>
+                </div>
                 <div id="pinnedMonsters"></div>
             </div>
 
@@ -1345,109 +1372,109 @@
         </div>
 
         <div class="twoby">
-        <div id="treasure-generator" class="panel treasure-generator">
-            <h2>Treasure & Item Generator</h2>
-            <p class="muted">Generate treasure for the selected level, a mundane item, a boon, or a fully generated magic item.</p>
+            <div id="treasure-generator" class="panel treasure-generator">
+                <h2>Treasure & Item Generator</h2>
+                <p class="muted">Generate treasure for the selected level, a mundane item, a boon, or a fully generated magic item.</p>
 
-            <div class="treasure-controls">
-                <label>
-                    Level
-                    <select id="treasureLevel">
-                        <option value="0-3">0-3</option>
-                        <option value="4-6">4-6</option>
-                        <option value="7-9">7-9</option>
-                        <option value="10+">10+</option>
-                    </select>
-                </label>
+                <div class="treasure-controls">
+                    <label>
+                        Level
+                        <select id="treasureLevel">
+                            <option value="0-3">0-3</option>
+                            <option value="4-6">4-6</option>
+                            <option value="7-9">7-9</option>
+                            <option value="10+">10+</option>
+                        </select>
+                    </label>
 
-                <label>
-                    Generator
-                    <select id="treasureMode">
-                        <option value="treasure">Treasure</option>
-                        <option value="mundane">Mundane Item</option>
-                        <option value="boon">Boon</option>
-                    </select>
-                </label>
+                    <label>
+                        Generator
+                        <select id="treasureMode">
+                            <option value="treasure">Treasure</option>
+                            <option value="mundane">Mundane Item</option>
+                            <option value="boon">Boon</option>
+                        </select>
+                    </label>
 
-                <button id="generateTreasure">Go!</button>
-                <button id="copyTreasure">❏</button>
+                    <button id="generateTreasure">Go!</button>
+                    <button id="copyTreasure">❏</button>
+                </div>
+
+                <article class="treasure-result-card">
+                    <div class="treasure-result-label">Result</div>
+                    <div id="treasureResult" class="treasure-result"></div>
+                    <div id="treasureRoll" class="treasure-roll"></div>
+                </article>
             </div>
 
-            <article class="treasure-result-card">
-                <div class="treasure-result-label">Result</div>
-                <div id="treasureResult" class="treasure-result"></div>
-                <div id="treasureRoll" class="treasure-roll"></div>
-            </article>
-        </div>
+            <div id="renown" class="panel" style="margin-top:18px">
+                <h2>Renown</h2>
+                <p>A character's renown can grow over time and increase their fame (or infamy). Having a high renown confers benefits. A PC's renown starts out equal to their CHA modifier (it can be negative).</p>
 
-        <div id="renown" class="panel" style="margin-top:18px">
-            <h2>Renown</h2>
-            <p>A character's renown can grow over time and increase their fame (or infamy). Having a high renown confers benefits. A PC's renown starts out equal to their CHA modifier (it can be negative).</p>
+                <h3>Renown Levels</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Renown</th>
+                                <th>Bonus</th>
+                                <th>Standing</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>3 or less</td>
+                                <td>None</td>
+                                <td>You're mostly invisible, even to regular folks. You're not welcome in upscale places.</td>
+                            </tr>
+                            <tr>
+                                <td>4-7</td>
+                                <td>+1</td>
+                                <td>Regular folk view you favorably. People of high status ignore you, especially in upscale places.</td>
+                            </tr>
+                            <tr>
+                                <td>8-11</td>
+                                <td>+2</td>
+                                <td>You're a known name. High-status people treat you as a peer.</td>
+                            </tr>
+                            <tr>
+                                <td>12+</td>
+                                <td>+3</td>
+                                <td>You're a celebrity, welcome in the most luxurious of places. People of high status defer to you.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>The renown bonus applies to carousing event rolls.</p>
 
-            <h3>Renown Levels</h3>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Renown</th>
-                            <th>Bonus</th>
-                            <th>Standing</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>3 or less</td>
-                            <td>None</td>
-                            <td>You're mostly invisible, even to regular folks. You're not welcome in upscale places.</td>
-                        </tr>
-                        <tr>
-                            <td>4-7</td>
-                            <td>+1</td>
-                            <td>Regular folk view you favorably. People of high status ignore you, especially in upscale places.</td>
-                        </tr>
-                        <tr>
-                            <td>8-11</td>
-                            <td>+2</td>
-                            <td>You're a known name. High-status people treat you as a peer.</td>
-                        </tr>
-                        <tr>
-                            <td>12+</td>
-                            <td>+3</td>
-                            <td>You're a celebrity, welcome in the most luxurious of places. People of high status defer to you.</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="adventure-tables">
+                    <details>
+                        <summary>Gaining Renown</summary>
+                        <p>PCs gain a point of renown each time the following occurs:</p>
+                        <ul>
+                            <li>Gaining a level</li>
+                            <li>Being honored publicly</li>
+                            <li>Extravagant public spending</li>
+                            <li>A major triumph or success</li>
+                        </ul>
+                    </details>
+                    <details>
+                        <summary>Losing Renown</summary>
+                        <p>PCs lose a point of renown each time the following occurs:</p>
+                        <ul>
+                            <li>Public humiliation</li>
+                            <li>A negative run-in with the law</li>
+                            <li>Committing a fashion mistake</li>
+                            <li>Making a cultural faux pas</li>
+                            <li>Offending a person of higher renown or social status</li>
+                        </ul>
+                    </details>
+                    <details>
+                        <summary>Reactions</summary>
+                        <p>PCs may add their renown bonus to their reaction rolls when they are in a location where they are likely to be recognized. Double 1s always result in a hostile reaction.</p>
+                    </details>
+                </div>
             </div>
-            <p>The renown bonus applies to carousing event rolls.</p>
-
-            <div class="adventure-tables">
-                <details>
-                    <summary>Gaining Renown</summary>
-                    <p>PCs gain a point of renown each time the following occurs:</p>
-                    <ul>
-                        <li>Gaining a level</li>
-                        <li>Being honored publicly</li>
-                        <li>Extravagant public spending</li>
-                        <li>A major triumph or success</li>
-                    </ul>
-                </details>
-                <details>
-                    <summary>Losing Renown</summary>
-                    <p>PCs lose a point of renown each time the following occurs:</p>
-                    <ul>
-                        <li>Public humiliation</li>
-                        <li>A negative run-in with the law</li>
-                        <li>Committing a fashion mistake</li>
-                        <li>Making a cultural faux pas</li>
-                        <li>Offending a person of higher renown or social status</li>
-                    </ul>
-                </details>
-                <details>
-                    <summary>Reactions</summary>
-                    <p>PCs may add their renown bonus to their reaction rolls when they are in a location where they are likely to be recognized. Double 1s always result in a hostile reaction.</p>
-                </details>
-            </div>
-        </div>
         </div>
 
         <div id="carousing" class="panel" style="margin-top:18px">
