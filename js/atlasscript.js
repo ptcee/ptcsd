@@ -85,7 +85,7 @@ const ADV = {
     "0410": { url: '', name: 'Brightscale Basin: The Serpent Bend' },
     "0411": { url: '', name: 'Brightscale Basin: The Serpent Bend' },
     "0412": { url: '', name: 'Brightscale Basin: The Serpent Bend' },
-    "0413": { url: '', name: 'Cinder Peaks: Emberglass Scree' },
+    "0413": { url: 'adv/0413.html', name: 'Cinder Peaks: The Quiet Shrine' },
     "0414": { url: '', name: 'Cinder Peaks: Emberglass Scree' },
     "0415": { url: '', name: 'Cinder Peaks: The Ash Fall' },
     "0416": { url: 'adv/0416.html', name: 'Cinder Peaks: Sanctum of the Elephant God' },
