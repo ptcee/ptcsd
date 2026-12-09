@@ -198,7 +198,7 @@ const ADV = {
     "1012": { url: '', name: 'Emerald Wood: Glowcap Dell' },
     "1013": { url: '', name: 'Blightcreep: The Black Sap Grove' },
     "1014": { url: '', name: 'Blightcreep: The Black Sap Grove' },
-    "1015": { url: '', name: 'Blightcreep: The Black Sap Grove' },
+    "1015": { url: 'adv/1015.html', name: 'Blightcreep: The Circle of the Rotting Leaf' },
     "1016": { url: '', name: 'Blightcreep: The Moss Cathedral' },
     "1017": { url: '', name: 'Blightcreep: The Moss Cathedral' },
     "1018": { url: '', name: 'Blightcreep: The Moss Cathedral' },
