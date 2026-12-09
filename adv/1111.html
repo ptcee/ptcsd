@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+    <title>Beneath the Iron Abbey</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #222;
+            --ink: #eeecea;
+            --muted: #b4b3b2;
+            --bolden: #d7bdb6;
+            --line: #4d4c4c;
+            --accent: #9ae57a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #1d1d1d;
+            border-bottom: 1px solid var(--line);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 12px 0 0;
+            letter-spacing: .03em;
+            font-family: "Pirata One", system-ui;
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 5px;
+            margin-top: 5px;
+            color: var(--accent);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input {
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 8px 10px;
+            min-width: 190px
+        }
+
+        button {
+            cursor: pointer;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 7px 10px;
+            height: 35px;
+        }
+
+        button:hover {
+            background: var(--line);
+        }
+
+        main {
+            padding: 16px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+        }
+
+        .summ {
+            font-size: 10px;
+
+            p {
+                margin: 0 5px;
+            }
+        }
+
+        #legend {
+            display: flex;
+            flex-direction: column;
+            width: min(100%, 900px);
+            margin: 0 auto;
+            margin-top: 10px;
+        }
+
+        .map-wrap {
+            position: relative;
+            width: min(100%, 900px);
+            box-shadow: 0 8px 32px var(--panel);
+            line-height: 0;
+        }
+
+        .map-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .instructions {
+            max-width: 900px;
+            margin: 12px auto;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #room-list {
+            max-width: 900px;
+            margin: 14px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+
+            button {
+                width: 33%;
+                margin-top: 3px;
+            }
+        }
+
+        .room-chip {
+            font-size: 13px;
+        }
+
+        .popup {
+            position: fixed;
+            z-index: 10;
+            left: calc(50% - 210px);
+            top: 90px;
+            width: min(420px, calc(100vw - 20px));
+            max-height: calc(100vh - 110px);
+            background: var(--panel);
+            border: 1px solid var(--muted);
+            border-radius: 8px;
+            box-shadow: 0 16px 48px var(--bg);
+            display: none;
+            overflow: hidden;
+            resize: both;
+            min-width: 280px;
+            min-height: 180px;
+        }
+
+        .popup.open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-head {
+            background: var(--line);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .popup-head strong {
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .popup-head button {
+            padding: 3px 9px;
+        }
+
+        .popup-body {
+            padding: 14px;
+            overflow: auto;
+            line-height: 1.5;
+        }
+
+        .popup-body h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin: 16px 0 6px;
+        }
+
+        .popup-body p {
+            margin: 0 0 10px;
+        }
+
+        .popup-body ul {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        .popup-body li {
+            margin: 0 0 7px;
+        }
+
+        strong {
+            color: var(--bolden);
+        }
+
+        .stats {
+            white-space: pre-wrap;
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            padding: 10px;
+            margin-top: 12px;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .popup-body li.no-bullet {
+            list-style: none;
+        }
+
+        .party-token {
+            position: absolute;
+            z-index: 4;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--ink);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--bolden), 0 3px 10px var(--bg);
+            display: grid;
+            place-items: center;
+            font: 800 15px/1 system-ui, sans-serif;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            padding: 0;
+        }
+
+        .party-token:hover {
+            background: var(--bolden);
+        }
+
+        .party-token.dragging {
+            cursor: grabbing;
+            box-shadow: 0 0 0 3px var(--bolden), 0 6px 16px var(--bg);
+        }
+
+        .extrabtns {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            display: none;
+        }
+
+        .rngenc {
+            width: 20%;
+            padding-right: 10px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 10px;
+            }
+
+            td,
+            th {
+                border: 1px solid var(--ink);
+                padding: 8px;
+            }
+
+            tr:nth-child(even) {
+                background-color: var(--panel);
+            }
+
+            tr:hover {
+                background-color: var(--line);
+            }
+        }
+
+        .btmsection {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* check then delete from inline */
+        #levelTabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        @media(max-width:600px) {
+            main {
+                padding: 8px;
+            }
+
+            header {
+                position: static;
+            }
+
+            .popup {
+                left: 10px !important;
+                top: 80px !important;
+                width: calc(100vw - 20px);
+                max-height: 75vh;
+                resize: vertical;
+            }
+        }
+            .map-wrap { width: min(100%, 560px); }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Beneath the Iron Abbey</h1><span id="levelTabs" role="group"></span><input id="search" placeholder="Find a room or keyword..."><button id="reset">Close Pops</button>
+    </header>
+    <main>
+        <div class="top">
+            <div class="rngenc">
+                <div class="summ">
+                    <p><strong>Danger Level.</strong> Unsafe. (3rds)</p>
+                    <p><strong>Light.</strong> Darkness.</p>
+                </div>
+                <div class="lvl-panel" data-panel="all">
+                    <h2>Random Encounters</h2>
+                    <table>
+                        <tr>
+                            <th>d4</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>1d4 <strong>Ancient Knights</strong> (as skeletons, SD p.251) rise</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>1d3 <strong>cultists</strong>, disguised as monks (SD p.203)</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>1d4+1 rusted <strong>animated armours</strong> drill in formation (SD p.196)</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>1d2 <strong>vengeful specters</strong> (as shadows, SD p.250) drift through the wall</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="map-wrap" id="mapWrap">
+                    <img id="mapImg" src="adv-maps/ironabbey.png" alt="Dungeon map">
+
+                    <button class="party-token" id="partyToken" type="button" title="Drag to move the party">⚔️</button>
+                </div>
+                <div id="legend">
+                    <div class="extrabtns">
+                        <button class="statblocks">Statblocks</button>
+                    </div>
+                    <div id="room-list">
+                        <button class="room-chip" data-room="1">Area 1: Entrance</button>
+                        <button class="room-chip" data-room="2">Area 2: Tapestry Room</button>
+                        <button class="room-chip" data-room="3">Area 3: Statue Room</button>
+                        <button class="room-chip" data-room="4">Area 4: Broken Stairwell</button>
+                        <button class="room-chip" data-room="5">Area 5: Central Room</button>
+                        <button class="room-chip" data-room="6">Area 6: Chapel of the Dead</button>
+                        <button class="room-chip" data-room="7">Area 7: Switch Room #1</button>
+                        <button class="room-chip" data-room="8">Area 8: Pillar of St. Terragnis</button>
+                        <button class="room-chip" data-room="9">Area 9: Switch Room #2</button>
+                        <button class="room-chip" data-room="10">Area 10: Collapsed Hallway</button>
+                        <button class="room-chip" data-room="11">Area 11: Switch Room #3</button>
+                        <button class="room-chip" data-room="12">Area 12: Barathromag's Sarcophagus</button>
+                        <button class="room-chip" data-room="H">Hook: Prior Bartholomeo</button>
+                        <button class="room-chip" data-room="S">Shield of St. Terragnis</button>
+                        <button class="room-chip" data-room="R">Rivals: The Race</button>
+                        <button class="room-chip" data-room="N">Cultist Names</button>
+                        <div class="btmsection">
+                            <div class="other">
+                                <h2>OTHER INFO</h2>
+                                <p><em>An army of the holy dead guards the tomb. Something worse is guarded by it.</em></p>
+
+                                <h3>A Lost Tomb.</h3>
+                                <p>A scout of the Hunt, ranging through the <strong>Emerald Wood</strong>, found the half-buried ruin of an abbey of the <strong>Iron Brotherhood</strong>, a long lost faction of Green Knights, and beneath the abbey, a long-abandoned tomb. In <strong>Frostholm</strong>, <strong>Prior Bartholomeo</strong>, a cleric of <strong>St. Terragnis</strong>, urges the party to secure it before the Rune-Elk Elves or the Obsidian Court do.</p>
+
+                                <h3>What's Really Going On.</h3>
+                                <p>The Prior and his order are not clerics at all. They are cultists who worship <strong>Barathromag</strong>, a marilith (SD p.205) imprisoned in Area 12. He plans for the party to unwittingly unleash her, and she will consume them as a sacrifice.</p>
+
+                                <h3>Danger and Dungeon Features.</h3>
+                                <p>The adventure itself is rated <strong>Unsafe</strong>: check for a random encounter every 3 rounds. Dark, worked stone. Alcoves in the walls hold the remains of Ancient Knights (tattered clothing, arms and armour). Faintly musky smell, eerily silent, with an oppressive atmosphere of death. Roots and glowing fungus creep down from the wood above.</p>
+
+                                <h3>For 3 to 6 level 3 crawlers.</h3>
+                                <p>Creature stats are in the Shadowdark RPG book at the pages noted.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+    <div id="popupContainer"></div>
+
+    <script>
+        const levels = [
+            {
+                "id": "1f",
+                "label": "The Tomb",
+                "img": "adv-maps/ironabbey.png",
+                "start": {
+                    "x": 46,
+                    "y": 80
+                }
+            }
+        ];
+        const levelById = id => levels.find(l => l.id === id);
+
+        const rooms = {
+    "1": {
+        "level": "1f",
+        "name": "Entrance",
+        "description": "The stair down from the ruined abbey above is wrapped in spiralling roots and pale glowing fungus. At the bottom a headless body in a monk's habit lies sprawled across the flagstones in front of the southern door.",
+        "bullets": [
+            "**Trap.** A pressure plate blade trap sits in front of the south door (2d6, **DEX DC 14** to avoid).",
+            "**Body.** A cultist of the Prior's advance party, killed by the trap. Under the habit, a brand of a six-armed serpent woman is burned into the chest (cult tell, spotted by anyone searching the body)."
+        ],
+        "stats": ""
+    },
+    "2": {
+        "level": "1f",
+        "name": "Tapestry Room",
+        "description": "A moldy odor hangs over the room. On the north wall a floor to ceiling tapestry shows Sir Gottfried battling a six-armed woman with a serpent's body.",
+        "bullets": [
+            "**Tapestry.** Sir Gottfried battling **Barathromag**. The tapestry is rotten but legible. The six-armed woman is a marilith, which a character who has fought demons will recognize."
+        ],
+        "stats": ""
+    },
+    "3": {
+        "level": "1f",
+        "name": "Statue Room",
+        "description": "A life-sized statue of Sir Gottfried stands here, his shield at his side and his sword held point down by the blade, angled with the hilt forward.",
+        "bullets": [
+            "**Secret Door.** Crumbling stone on the north wall, **STR DC 14** to knock down.",
+            "**Clue.** The hilt-forward sword is a repeated motif. Note it, it matters in Areas 7, 9 and 11."
+        ],
+        "stats": ""
+    },
+    "4": {
+        "level": "1f",
+        "name": "Broken Stairwell",
+        "description": "A downward winding staircase, strewn with rubble. The southernmost edge is blocked by a collapsed ceiling.",
+        "bullets": [
+            "The stairs lead nowhere the party can reach. Roots hang through the cracks in the ceiling."
+        ],
+        "stats": ""
+    },
+    "5": {
+        "level": "1f",
+        "name": "Central Room",
+        "description": "There are no burial alcoves here. Celestial carvings run along the walls and a bivouac is set up in the north-east corner.",
+        "bullets": [
+            "**Bivouac.** Stamped-out fire, bedrolls. The Prior's \"brothers\" used this room as a basecamp to explore further. The fire was put out in a hurry. In the Emerald Wood, unprotected fires draw the Rune-Elk.",
+            "▷ **Cult tell.** A hymn sheet to St. Terragnis lies among the bedrolls. Its margins are annotated in another hand with the six-armed serpent sigil.",
+            "**Celestial Carvings.** In celestial, spanning all four walls near the ceiling: *\"An Army of the Holy Dead shall defend this Tomb.\"*"
+        ],
+        "stats": ""
+    },
+    "6": {
+        "level": "1f",
+        "name": "Chapel of the Dead",
+        "description": "Rows of pews hold dead knights in robes. A partially crushed altar with an idol of St. Terragnis stands at the north wall, with Sir Gottfried kneeling before it, praying. A reliquary is set in the wall above the altar.",
+        "bullets": [
+            "**Magically Locked Door.** Set with three gems (Sapphire, Emerald, Ruby). Opens when all three Switches (Areas 7, 9 and 11) are pressed. Otherwise **DC 20** to force or pick.",
+            "**Sir Gottfried.** (As Knight, SD p.228) Balding, emaciated, long fingernails and a handlebar mustache. Immortal after swearing an eternal oath to guard the tomb, the ancient knight has gone completely insane after being locked in the dark for 500 years.",
+            "**Reliquary.** Contains an **ornate key to Area 12**, a set of **Mithral Chainmail** and an **Amulet of Vitality** (SD p.298)."
+        ],
+        "stats": ""
+    },
+    "7": {
+        "level": "1f",
+        "name": "Switch Room #1",
+        "description": "Four ceiling-height pillars surround a statue of St. Terragnis. Her sword is a switch. 1d6+1 Ancient Knights are fighting 1d4 cultists.",
+        "bullets": [
+            "**Combatants.** 1d6+1 Ancient Knights (as Skeletons, SD p.251) against 1d4 Cultists (SD p.203) disguised as monks. The cultists are losing.",
+            "**Switch.** Pulling the statue's sword activates the switch, which illuminates the **Sapphire** on the door to Area 6."
+        ],
+        "stats": ""
+    },
+    "8": {
+        "level": "1f",
+        "name": "Pillar of St. Terragnis",
+        "description": "An effigy of the saint is carved into a pillar. Her sword is held point down by the blade, with the hilt angled forward.",
+        "bullets": [
+            "**Blessing.** 1/day, a Lawful character praying at the effigy recovers **1d4 HP** (a lawful human recovers **2d4 HP**)."
+        ],
+        "stats": ""
+    },
+    "9": {
+        "level": "1f",
+        "name": "Switch Room #2",
+        "description": "Pillars and a statue are set up the same as Area 7. Inscribed on the walls, in four different languages, is the phrase: \"The more there is, the less you see.\"",
+        "bullets": [
+            "**Riddle.** The answer is *\"Darkness.\"* Extinguishing all light sources enables the sword of the statue to be pulled, activating the switch and illuminating the **Emerald** on the door to Area 6."
+        ],
+        "stats": ""
+    },
+    "10": {
+        "level": "1f",
+        "name": "Collapsed Hallway",
+        "description": "Large enough for halflings and goblins to walk through. Larger creatures need to crawl.",
+        "bullets": [
+            "**Hazard.** **2 in 6** chance a torch carried by a crawling creature extinguishes in the process."
+        ],
+        "stats": ""
+    },
+    "11": {
+        "level": "1f",
+        "name": "Switch Room #3",
+        "description": "Pillars and a statue are set up as in Area 7. 1d4 headless cultists lie on the ground.",
+        "bullets": [
+            "**Switch.** Pulling the sword activates a head-height spinning blade trap (**+8 to hit, 3d8**, attacks all within Close of the pillars when activated), and illuminates the **Ruby** on the door to Area 6.",
+            "**Bodies.** The cultists tried the switch first. Each wears the six-armed brand under the habit."
+        ],
+        "stats": ""
+    },
+    "12": {
+        "level": "1f",
+        "name": "Barathromag's Sarcophagus",
+        "description": "A large, dark stone sarcophagus, covered in holy litanies on parchment. The Shield of St. Terragnis sits atop, weighing the lid down.",
+        "bullets": [
+            "**Locked Door.** Force or pick **DC 16**. The key is in the reliquary (Area 6).",
+            "**Sarcophagus.** Removing the shield or breaking the sealing litany papers releases **Barathromag**, a marilith (SD p.205).",
+            "**Prior's Plan.** The Prior wants the party to take the shield. Do not tell the players."
+        ],
+        "stats": ""
+    },
+    "H": {
+        "level": "1f",
+        "name": "The Hook: Frostholm",
+        "description": "A scout of the Hunt, out in the Emerald Wood, found a half-buried abbey of the Iron Brotherhood and a stair leading into a long-lost tomb. The news reached Frostholm.",
+        "bullets": [
+            "**Prior Bartholomeo.** In Frostholm, he presents himself as a cleric of St. Terragnis. He tells the party the tomb holds **Sir Gottfried**, the mythical founder of the Iron Brotherhood, and the lost treasures of the Knight's Reliquary.",
+            "**The pitch.** The party must secure the tomb before the **Rune-Elk Elves**, who kill trespassers, or the **Obsidian Court**, who feed on whatever walks the wood, get there first.",
+            "**What he wants.** He asks them to bring out the sacred shield of St. Terragnis, which he says rests in the tomb. He pays well for it.",
+            "**The truth (GM only).** Bartholomeo and his order are cultists of **Barathromag**, a marilith imprisoned in Area 12. He plans for the party to unwittingly unleash her, and she will consume them as a sacrifice. His \"brothers\" went ahead and died in the tomb.",
+            "**Tell.** Fine scrutiny reveals little. A character who has seen the six-armed sigil may recognize it on his ring."
+        ],
+        "stats": ""
+    },
+    "S": {
+        "level": "1f",
+        "name": "Shield of St. Terragnis",
+        "description": "A beautiful silver shield embossed with a flaming sword.",
+        "bullets": [
+            "**Benefit.** You take 1d4 less damage whenever hit by a weapon.",
+            "**A Light in the Dark.** You can cast **Light** (SD p.64) from this shield as if from a scroll, using WIS, and targeting only this shield. When the shield is illuminated, Undead, Devils and Demons within the shield's light suffer an additional 1d4 damage whenever they take damage. On a failed spellcasting check, you cannot use this ability again for 1d4 days.",
+            "**GM note.** The Court wants this shield broken, since it burns undead. The elves want it left in the tomb. The Prior wants it off the sarcophagus."
+        ],
+        "stats": ""
+    },
+    "N": {
+        "level": "1f",
+        "name": "Cultist Names",
+        "description": "Roll d6, then d4, for the name of a cultist.",
+        "bullets": [
+            "**1.** Albrecht, Artesius, Abelard, Antoni",
+            "**2.** Cadfael, Carus, Conrad, Christoph",
+            "**3.** Bertolf, Dietrich, Ernst, Erhardt",
+            "**4.** Heinrich, Heinz, Hanz, Friedrich",
+            "**5.** Johann, Jurgen, Ludwig, Mathias",
+            "**6.** Otto, Sidvert, Reinhart, Tobias"
+        ],
+        "stats": ""
+    },
+    "R": {
+        "level": "1f",
+        "name": "Rivals: The Race",
+        "description": "The party is not alone in the Emerald Wood. Use a simple clock to press them.",
+        "bullets": [
+            "**Rival marks.** Add a mark when the party rests, lights an unprotected fire, triggers the blade trap in Area 11, or leaves and returns to the surface.",
+            "**3 marks.** Rune-Elk scouts reach the surface. Warning shots first. They seal the stair or kill trespassers.",
+            "**6 marks.** Thralls of the Obsidian Court arrive and begin to descend. They want the shield broken and the party drained.",
+            "**Moonblossoms.** Glowing mushrooms planted around the abbey ruin are the elves' ward against vampires. Trampling them tells the Court the ward is gone."
+        ],
+        "stats": ""
+    }
+};
+        const popupContainer = document.getElementById('popupContainer');
+        let popupZIndex = 20;
+        let popupOffset = 0;
+
+        function createPopup(titleText, contentBuilder) {
+            const popup = document.createElement('section');
+            popup.className = 'popup open';
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'false');
+
+            const head = document.createElement('div');
+            head.className = 'popup-head';
+
+            const title = document.createElement('strong');
+            title.textContent = titleText;
+
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close popup');
+            close.addEventListener('click', () => popup.remove());
+
+            const body = document.createElement('div');
+            body.className = 'popup-body';
+
+            head.append(title, close);
+            popup.append(head, body);
+            popupContainer.appendChild(popup);
+
+            // cascade popups
+            const offset = (popupOffset++ % 2) * 28;
+            popup.style.left = `${offset}px`;
+            popup.style.top = `${offset}px`;
+            popup.style.zIndex = ++popupZIndex;
+
+            contentBuilder(body);
+            makeDraggable(popup, head);
+
+            popup.addEventListener('pointerdown', () => {
+                popup.style.zIndex = ++popupZIndex;
+            });
+
+            return popup;
+        }
+
+        function makeDraggable(popup, handle) {
+            let dragging = false;
+            let dx = 0;
+            let dy = 0;
+
+            handle.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                popup.style.zIndex = ++popupZIndex;
+                const rect = popup.getBoundingClientRect();
+                dx = e.clientX - rect.left;
+                dy = e.clientY - rect.top;
+                popup.style.left = rect.left + 'px';
+                popup.style.top = rect.top + 'px';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const maxX = window.innerWidth - popup.offsetWidth;
+                const maxY = window.innerHeight - 45;
+                popup.style.left = Math.max(0, Math.min(maxX, e.clientX - dx)) + 'px';
+                popup.style.top = Math.max(0, Math.min(maxY, e.clientY - dy)) + 'px';
+            });
+
+            handle.addEventListener('pointerup', () => dragging = false);
+            handle.addEventListener('pointercancel', () => dragging = false);
+        }
+
+        // turn **word** bold
+        function fmt(el, text) {
+            text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+                if (i % 2) {
+                    const b = document.createElement('strong');
+                    b.textContent = part;
+                    el.appendChild(b);
+                } else if (part) {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function openRoom(id) {
+            const r = rooms[id];
+            if (!r) return;
+
+            if (r.level) setLevel(r.level);
+
+            createPopup((/^\d+$/.test(id) ? 'Area ' + id + ': ' : '') + r.name, body => {
+                const p = document.createElement('p');
+                fmt(p, r.description);
+                body.appendChild(p);
+
+                const ul = document.createElement('ul');
+                r.bullets.forEach(item => {
+                    const li = document.createElement('li');
+                    fmt(li, item.trim());
+                    if (li.textContent.startsWith('▶')) li.classList.add('no-bullet');
+                    if (li.textContent.startsWith('▷')) {
+                        li.classList.add('no-bullet');
+                        li.style.marginLeft = '18px';
+                    }
+                    ul.appendChild(li);
+                });
+                if (r.bullets.length) {
+                    const h = document.createElement('h3');
+                    h.textContent = 'Room key';
+                    body.appendChild(h);
+                    body.appendChild(ul);
+                }
+
+                if (r.stats) {
+                    const sh = document.createElement('h3');
+                    sh.textContent = 'Creature / special stats';
+                    body.appendChild(sh);
+
+                    const pre = document.createElement('div');
+                    pre.className = 'stats';
+                    pre.textContent = r.stats;
+                    body.appendChild(pre);
+                }
+            });
+        }
+
+        // can probably dump this, just open toolbox
+        const statblocks = [];
+        function openStatblocks() {
+            const popup = createPopup('Statblocks', body => {
+                statblocks.forEach(s => {
+                    const h = document.createElement('h3');
+                    h.textContent = s.name;
+                    body.appendChild(h);
+
+                    const d = document.createElement('p');
+                    const em = document.createElement('em');
+                    em.textContent = s.description;
+                    d.appendChild(em);
+                    body.appendChild(d);
+
+                    const l = document.createElement('p');
+                    fmt(l, s.line);
+                    body.appendChild(l);
+
+                    s.traits.forEach(t => {
+                        const p = document.createElement('p');
+                        fmt(p, t);
+                        body.appendChild(p);
+                    });
+                });
+            });
+            popup.style.width = 'min(620px, calc(100vw - 20px))';
+        }
+
+        document.querySelectorAll('[data-room]').forEach(el => {
+            el.addEventListener('click', () => openRoom(el.dataset.room));
+        });
+
+        document.querySelector('.statblocks').addEventListener('click', openStatblocks);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            popupContainer.replaceChildren();
+        });
+
+        const search = document.getElementById('search');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            document.querySelectorAll('.room-chip').forEach(el => {
+                const r = rooms[el.dataset.room], text = ('Area ' + el.dataset.room + ' ' + r.name + ' ' + r.description + ' ' + r.bullets.join(' ') + ' ' + r.stats).toLowerCase();
+                el.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        });
+        // map levels and party token
+        const PARTY_KEY = 'iron-abbey-party-state';
+        const mapWrap = document.getElementById('mapWrap');
+        const mapImg = document.getElementById('mapImg');
+        const partyToken = document.getElementById('partyToken');
+        const levelTabs = document.getElementById('levelTabs');
+        const partyState = { level: levels[0].id, pos: {} };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(PARTY_KEY));
+            if (saved) {
+                if (levelById(saved.level)) partyState.level = saved.level;
+                levels.forEach(l => {
+                    const p = saved.pos && saved.pos[l.id];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) partyState.pos[l.id] = { x: p.x, y: p.y };
+                });
+            }
+        } catch (e) { }
+
+        const clampPct = v => Math.max(0, Math.min(100, v));
+        function currentPos() {
+            return partyState.pos[partyState.level] || { ...levelById(partyState.level).start };
+        }
+        function placeToken() {
+            const p = currentPos();
+            partyToken.style.left = p.x + '%';
+            partyToken.style.top = p.y + '%';
+        }
+        function savePartyState() {
+            try { localStorage.setItem(PARTY_KEY, JSON.stringify(partyState)); } catch (e) { }
+        }
+
+        // map switcher
+        function setLevel(id) {
+            const lvl = levelById(id);
+            if (!lvl) return;
+            partyState.level = id;
+            if (mapImg.getAttribute('src') !== lvl.img) mapImg.setAttribute('src', lvl.img);
+            mapImg.alt = lvl.label + ' map';
+            levelTabs.querySelectorAll('button').forEach(btn => {
+                const on = btn.dataset.level === id;
+                btn.setAttribute('aria-pressed', on);
+                btn.style.borderColor = on ? 'var(--accent)' : '';
+                btn.style.color = on ? 'var(--accent)' : '';
+            });
+            document.querySelectorAll('.lvl-panel').forEach(panel => {
+                const p = panel.dataset.panel;
+                panel.classList.toggle('hide', p !== 'all' && p !== id);
+            });
+            placeToken();
+            savePartyState();
+        }
+
+        if (levels.length > 1) {
+            levels.forEach(l => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.level = l.id;
+                btn.textContent = l.label;
+                btn.addEventListener('click', () => setLevel(l.id));
+                levelTabs.appendChild(btn);
+            });
+        } else {
+            levelTabs.remove();
+        }
+
+        partyToken.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            partyToken.setPointerCapture(e.pointerId);
+            partyToken.classList.add('dragging');
+        });
+        partyToken.addEventListener('pointermove', e => {
+            if (!partyToken.hasPointerCapture(e.pointerId)) return;
+            const r = mapWrap.getBoundingClientRect();
+            partyState.pos[partyState.level] = {
+                x: clampPct((e.clientX - r.left) / r.width * 100),
+                y: clampPct((e.clientY - r.top) / r.height * 100)
+            };
+            placeToken();
+        });
+        const endDrag = e => {
+            if (!partyToken.classList.contains('dragging')) return;
+            partyToken.classList.remove('dragging');
+            savePartyState();
+        };
+        partyToken.addEventListener('pointerup', endDrag);
+        partyToken.addEventListener('pointercancel', endDrag);
+
+        const resetPartyBtn = document.getElementById('resetParty');
+        if (resetPartyBtn) resetPartyBtn.addEventListener('click', () => {
+            delete partyState.pos[partyState.level];
+            placeToken();
+            savePartyState();
+        });
+
+        setLevel(partyState.level);
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const openPopups = [...popupContainer.querySelectorAll('.popup')];
+            if (!openPopups.length) return;
+            openPopups.sort((a, b) =>
+                Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex)
+            )[0].remove();
+        });
+    </script>
+
+</body>
+
+</html>
