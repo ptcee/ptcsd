@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+    <title>The Circle of the Rotting Leaf</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #222;
+            --ink: #eeecea;
+            --muted: #b4b3b2;
+            --bolden: #dfac86;
+            --line: #4d4c4c;
+            --accent: #e5f56e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #1d1d1d;
+            border-bottom: 1px solid var(--line);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 12px 0 0;
+            letter-spacing: .03em;
+            font-family: "Pirata One", system-ui;
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 5px;
+            margin-top: 5px;
+            color: var(--accent);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input {
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 8px 10px;
+            min-width: 190px
+        }
+
+        button {
+            cursor: pointer;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 7px 10px;
+            height: 35px;
+        }
+
+        button:hover {
+            background: var(--line);
+        }
+
+        main {
+            padding: 16px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+        }
+
+        .summ {
+            font-size: 10px;
+
+            p {
+                margin: 0 5px;
+            }
+        }
+
+        #legend {
+            display: flex;
+            flex-direction: column;
+            width: min(100%, 900px);
+            margin: 0 auto;
+            margin-top: 10px;
+        }
+
+        .map-wrap {
+            position: relative;
+            width: min(100%, 900px);
+            box-shadow: 0 8px 32px var(--panel);
+            line-height: 0;
+        }
+
+        .map-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .instructions {
+            max-width: 900px;
+            margin: 12px auto;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #room-list {
+            max-width: 900px;
+            margin: 14px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+
+            button {
+                width: 33%;
+                margin-top: 3px;
+            }
+        }
+
+        .room-chip {
+            font-size: 13px;
+        }
+
+        .popup {
+            position: fixed;
+            z-index: 10;
+            left: calc(50% - 210px);
+            top: 90px;
+            width: min(420px, calc(100vw - 20px));
+            max-height: calc(100vh - 110px);
+            background: var(--panel);
+            border: 1px solid var(--muted);
+            border-radius: 8px;
+            box-shadow: 0 16px 48px var(--bg);
+            display: none;
+            overflow: hidden;
+            resize: both;
+            min-width: 280px;
+            min-height: 180px;
+        }
+
+        .popup.open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-head {
+            background: var(--line);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .popup-head strong {
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .popup-head button {
+            padding: 3px 9px;
+        }
+
+        .popup-body {
+            padding: 14px;
+            overflow: auto;
+            line-height: 1.5;
+        }
+
+        .popup-body h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin: 16px 0 6px;
+        }
+
+        .popup-body p {
+            margin: 0 0 10px;
+        }
+
+        .popup-body ul {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        .popup-body li {
+            margin: 0 0 7px;
+        }
+
+        strong {
+            color: var(--bolden);
+        }
+
+        .stats {
+            white-space: pre-wrap;
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            padding: 10px;
+            margin-top: 12px;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .popup-body li.no-bullet {
+            list-style: none;
+        }
+
+        .party-token {
+            position: absolute;
+            z-index: 4;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--ink);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--bolden), 0 3px 10px var(--bg);
+            display: grid;
+            place-items: center;
+            font: 800 15px/1 system-ui, sans-serif;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            padding: 0;
+        }
+
+        .party-token:hover {
+            background: var(--bolden);
+        }
+
+        .party-token.dragging {
+            cursor: grabbing;
+            box-shadow: 0 0 0 3px var(--bolden), 0 6px 16px var(--bg);
+        }
+
+        .extrabtns {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            display: none;
+        }
+
+        .rngenc {
+            width: 20%;
+            padding-right: 10px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 10px;
+            }
+
+            td,
+            th {
+                border: 1px solid var(--ink);
+                padding: 8px;
+            }
+
+            tr:nth-child(even) {
+                background-color: var(--panel);
+            }
+
+            tr:hover {
+                background-color: var(--line);
+            }
+        }
+
+        .btmsection {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* check then delete from inline */
+        #levelTabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        @media(max-width:600px) {
+            main {
+                padding: 8px;
+            }
+
+            header {
+                position: static;
+            }
+
+            .popup {
+                left: 10px !important;
+                top: 80px !important;
+                width: calc(100vw - 20px);
+                max-height: 75vh;
+                resize: vertical;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>The Circle of the Rotting Leaf</h1><span id="levelTabs" role="group"></span><input id="search" placeholder="Find a room or keyword..."><button id="reset">Close Pops</button>
+    </header>
+    <main>
+        <div class="top">
+            <div class="rngenc">
+                <div class="summ">
+                    <p><strong>Danger Level.</strong> Risky. (2rds)</p>
+                    <p><strong>Light.</strong> Darkness.</p>
+                </div>
+                <div class="lvl-panel" data-panel="all">
+                    <h2>Random Encounters: Solid Ground</h2>
+                    <table>
+                        <tr>
+                            <th>d6</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>1d3 <strong>toadfolk</strong> (Area 2) frantically look for anything that could free their brethren</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>A <strong>shadow</strong> stalks the party, hitting the rear PCs and hiding in their shadows</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>The ghostly form of <strong>Jane</strong> appears out of a nearby wall with a warning</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><strong>Barballoch</strong> (Area 3) patrols the halls, looking for outsiders and book thieves</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>A <strong>mushroomfolk</strong> gardener shuffles past, tending moss on the walls. Its cap glows blue. It ignores you unless you ask for help</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>A <strong>mushroomfolk</strong> silently beckons, then leads you to a safe route or a hint (GM's choice), glowing amber if danger is near</td>
+                        </tr>
+                    </table>
+                    <h2>Random Encounters: In the Water</h2>
+                    <table>
+                        <tr>
+                            <th>d4</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>1d4 nearby <strong>piranha swarms</strong> are suddenly whipped into a feeding frenzy</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>A dormant druidic ward fizzles and sputters as it triggers, casting <strong>sleep</strong> (SD 71) on 1d3 PCs</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>1d4 root-wrapped <strong>grasping skeletons</strong> grab their feet from underwater and try to drown them</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>DC 12 CON or contract <strong>Mire Rot</strong>: cumulative -1 to CON and STR. Repeat daily. Mushroomfolk are immune</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="map-wrap" id="mapWrap">
+                    <img id="mapImg" src="adv-maps/sunkenschola.png" alt="Dungeon map">
+
+                    <button class="party-token" id="partyToken" type="button" title="Drag to move the party">⚔️</button>
+                </div>
+                <div id="legend">
+                    <div class="extrabtns">
+                        <button class="statblocks">Statblocks</button>
+                    </div>
+                    <div id="room-list">
+                        <button class="room-chip" data-room="1">Area 1: Rootgate Foyer</button>
+                        <button class="room-chip" data-room="2">Area 2: Library of Living Records</button>
+                        <button class="room-chip" data-room="3">Area 3: Vestry of Mosscloaks</button>
+                        <button class="room-chip" data-room="4">Area 4: Dormitory of Sleeping Hollows</button>
+                        <button class="room-chip" data-room="5">Area 5: Communion Chamber</button>
+                        <button class="room-chip" data-room="M">Mushroomfolk</button>
+                        <button class="room-chip" data-room="B">Circle Books (d10)</button>
+                        <button class="room-chip" data-room="H">Handouts</button>
+                        <button class="room-chip" data-room="J">Ghost of Jane</button>
+                        <div class="btmsection">
+                            <div class="other">
+                                <h2>OTHER INFO</h2>
+                                <p><em>The swamp does not invade. It is invited, one certain heart at a time.</em></p>
+
+                                <h3>Background.</h3>
+                                <p>Long ago the people of this land lived under cruel fae lords, until a young girl named <strong>Iselda</strong> stole their magic and founded a secret coven of healers, the <strong>Circle of the Leaf</strong>, deep underground. They taught healing and protective charms to turn back the fae and the creeping mire alike.</p>
+                                <p>Decades later three <strong>hags</strong> from the deep fen came as "old friends" bearing gifts, among them a book of forbidden magic, the <strong>Threshold of Twilight</strong>. They whispered what Iselda wanted to hear: that rot is not ruin but restoration, the forest's way of beginning again. The Circle became the <strong>Circle of the Rotting Leaf</strong>. They now believe they are healing the land by pushing the swamp north into the wilds.</p>
+                                <p>The hags never have to lift a claw. The Circle's certainty does the work for them, and every acre the mire claims is theirs. The temple itself fell in the book's first great ritual: elders were cursed, shadows poured in, and the Circle's faith kept spreading outward from the Communion Chamber.</p>
+                                <p>Druids who fully succumbed to the rot became <strong>mushroomfolk</strong>, gentle and mute, immune to the corruption and clear-headed at last. They tend the temple and keep it from being nothing but rot and teeth.</p>
+
+                                <h3>The Hags (GM only).</h3>
+                                <p>The hags are never in the temple. Their hand shows in the mural of crones behind the chanting druids (Area 1), the entries about "old friends" in the diary (Area 4), the three braided locks of hair on the lectern (Area 5), Barballoch, and the book itself. Dealing with the book or the Communion Chamber slows the rot's push north, and the hags will notice who did it.</p>
+
+                                <h3>Danger and Light.</h3>
+                                <p><strong>Danger level.</strong> Risky. Check for random encounters every 2 crawling rounds and whenever anyone runs in a hallway. <strong>Light.</strong> Pitch dark unless otherwise noted.</p>
+
+                                <h3>General Features.</h3>
+                                <p><strong>Interior.</strong> A subterranean hideout with stone walls and a vaulted ceiling of carved dirt, laced with roots and hanging moss. <strong>Walls and floors.</strong> Filthy white tiles, broken, furred with moss and bracket fungus. <strong>Water.</strong> 6 ft drop down, 4 ft deep, stagnant. <strong>Sounds.</strong> Dripping, scraping, whispering. <strong>Smells.</strong> Mold, stale air, sulfur, rot, earth. <strong>Doors.</strong> Thick oak, moldy, unlocked.</p>
+                                <p><strong>Piranha.</strong> Infest the water. Attracted by splashing (1d4 rounds) and blood (immediately). Swap them for giant leeches (SD 229) or water cobras (SD 252) if you like. The water must be dangerous.</p>
+
+                                <h3>Entrances.</h3>
+                                <p><strong>1.</strong> Stairs from the temple's grove entrance above, hidden among rock and shrubs. <strong>2.</strong> An underground water tunnel opens on a brackish lake, leading to a nearby toadfolk tribe downstream. <strong>4.</strong> A narrow crevice leads into a cave creeper's (SD 200) lair, then out.</p>
+
+                                <h3>Map Notes.</h3>
+                                <p><strong>Mural traps (Area 1).</strong> DC 15 DEX or 1 damage and poisoned 1d4 hours. <strong>Revolving walls.</strong> A hidden iron foot lever, flush with the floor, turns them. <strong>Secret passage.</strong> Completely submerged. <strong>Locked door</strong> into Area 5: DC 12 DEX to pick, or STR to break. <strong>No running in the halls!</strong></p>
+
+                                <h3>Hooks.</h3>
+                                <p><strong>Ghost.</strong> Father Gabel has terrible nightmares about a girl and needs to know why. Jane is subconsciously reaching for release.</p>
+                                <p><strong>Creeping Mire.</strong> The Hunt or the Rune-Elk elves report the swamp moving north faster than it should and druids seen in the wilds. Follow the trail. The shadows from the temple venture out and delight in mischief.</p>
+                                <p><strong>Book.</strong> Mathilda the Mauve found a folktale of a powerful book of forbidden fae magic. She wants it retrieved. The drawing resembles the Threshold of Twilight.</p>
+                                <p><strong>Cursed child.</strong> A lost boy returned from the woods speaking only backwards and in riddles. The council suspects the Circle. He met Barballoch and escaped, not unscathed.</p>
+                                <p><strong>In medias res.</strong> The PCs accompany the explorers in Area 1 when Barristan is hit by the dart trap and 2 shadows ambush from behind.</p>
+
+                                <h3>Barballoch.</h3>
+                                <div class="stats">AC 14, HP 24, ATK 2 lash +4 (1d8) or 1 hellish bleat, MV near, S +2, D +2, C +2, I -1, W +1, Ch +0, AL C, LV 5. Hellish Bleat. Creatures within double near DC 15 WIS or paralyzed in fear for 1d4 rounds. Carrion Stench. First time within near, DC 12 CON or DISADV on attacks and spellcasting for 5 rounds.</div>
+                                <h3>Toadfolk.</h3>
+                                <div class="stats">AC 12, HP 6, ATK 1 spear +1 (1d6) or 1 dart (near) +2 (1d4), MV near (swim), S -1, D +2, C +2, I -1, W +0, Ch -2, AL N, LV 1. Leaping Charge. Jump up to double near and make 1 spear attack with advantage.</div>
+                                <h3>Piranha Swarm.</h3>
+                                <div class="stats">AC 12, HP 13, ATK 2 bite +2 (1d6), MV near (swim), S -2, D +2, C +0, I -3, W +0, Ch -3, AL N, LV 3. Savage. ADV on attacks against creatures below half their HP.</div>
+                                <h3>Skeleton, Grasping.</h3>
+                                <div class="stats">AC 10, HP 11, ATK 1 grasp +1 (drown), MV none, S +1, D +0, C +2, I -2, W +0, Ch -1, AL C, LV 2. Undead. Immune to morale checks. Drown. DC 15 STR or be pulled underwater. DC 15 STR on turn to remove.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+    <div id="popupContainer"></div>
+
+    <script>
+        const levels = [
+            {
+                "id": "1f",
+                "label": "The Temple",
+                "img": "adv-maps/sunkenschola.png",
+                "start": {
+                    "x": 77,
+                    "y": 12
+                }
+            }
+        ];
+        const levelById = id => levels.find(l => l.id === id);
+
+        const rooms = {
+    "1": {
+        "level": "1f",
+        "name": "Rootgate Foyer",
+        "description": "Cracked and faded alabaster tiles spotted with moss and overgrown shrubs. Faded murals of forest scenes cover the walls. One torch burns. Three haggard explorers linger near the stairs from the surface. The air tastes of wet bark and something sweetly rotten.",
+        "bullets": [
+            "**Explorers.** One is wounded and sickly, tended by the second. The third is busy studying the murals from afar and sketching excitedly in a notebook.",
+            "▷ **Barristan.** Poisoned by a needle trap. Soldier (SD 252). Old with a bad back. Holds the lit torch.",
+            "▷ **Rick.** Tending to his dear uncle. Acolyte (SD 194). Young and timid. Huge crush on Lorelai ever since they were kids.",
+            "▷ **Lorelai.** Writing her thesis on the Circle of the Rotting Leaf. Apprentice (SD 196). Young, eager and a voracious scholar.",
+            "**Mossback.** A mushroomfolk gardener crouches among the shrubs, tending moss on the stone. The explorers have not noticed it. It is not hostile and will gladly press soothing spores to Barristan's wound if the party shows it kindness (see Mushroomfolk).",
+            "**Traps.** 3 sets of floor tiles are painted in a faded black.",
+            "▷ **Activate.** Poisoned darts shoot out of hidden holes in the murals. DC 15 DEX or 1 damage and poisoned for 1d4 hours. Nausea and mild paralysis impose DISADV on all checks and attacks.",
+            "▷ **Bypass.** The wall murals depict scenes hinting at the safe path.",
+            "▷ **Disable.** Jamming a tile with a blade or similar tool holds it in place.",
+            "**Drains.** Rivulets of murky water trickle alongside the tiles and flow down. Criss-crossing iron bars, rusted and broken.",
+            "▷ **Below.** 6 ft drop into 4 ft deep black water, slowly trickling along narrow tunnels.",
+            "▷ **Tunnels.** Simple stonework, overgrown with moss and algae. Connect to water in Areas 2, 3 and 4.",
+            "▷ **D1.** Skeleton of a dwarf who fell down head-first, got stuck and drowned.",
+            "▷ **D2.** Old leather satchel with spoiled rations, a potion of healing (SD 310) and teeming with 2d4 rats (SD 245).",
+            "**Murals.** 3 sets of murals adorn the east wall in vibrant greens, blacks and reds.",
+            "▷ **a.** A defiant oak beset on all sides by vicious red eyes glinting from the surrounding darkness. **Safe path: down the middle.**",
+            "▷ **b.** A trio of children atop silver platters are offered by their fathers to a gluttonous hag queen crowned in reeds. The girl on the right begs her father, the boy in the middle cries and clutches his father's sleeve, the girl on the left stabs her father in the neck. **Safe path: the left.**",
+            "▷ **c.** Robed druids stand united in a silent chant beneath a brilliant waxing moon. Held close to a torch, three hunched crones can be seen standing behind them, mouths pressed to their ears. **Safe path: middle, right, middle** (the shape of the waxing crescent as seen from the entrance).",
+            "**Leaf Crown Nest.** Secreted behind wiry shrubbery in the south-east corner is a tattered druid's leaf crown made into a nest.",
+            "▷ **Orav.** A fuzzy squirrel with above average intelligence. Reloads the dart traps in exchange for treats from Barballoch (Area 3).",
+            "▷ **Darts.** 2d4 poison darts piled inside the crown.",
+            "▷ **Button.** Hidden on the wall. Opens a tight passage behind the murals to reload the traps."
+        ],
+        "stats": "Soldier. AC 15 (chainmail + shield), HP 10, ATK 1 longsword +2 (1d8) or 1 crossbow (far) +1 (1d6), MV near, S +1, D +0, C +1, I +0, W +0, Ch +0, AL L, LV 2.\nAcolyte. AC 12, HP 4, ATK 1 mace +1 (1d6) or 1 spell +2, MV near, S +1, D -1, C +0, I -1, W +2, Ch +0, AL L, LV 1. Healing Touch (WIS spell). DC 11. Heal one creature within close for 1d4 HP.\nApprentice. AC 11, HP 3, ATK 1 dagger (close/near) +1 (1d4) or 1 spell +2, MV near, S -1, D +1, C -1, I +2, W +0, Ch +0, AL N, LV 1. Beguile (INT spell). DC 11. Focus. One target in near of LV 2 or less is stupefied for the duration. Magic Bolt (INT spell). DC 11. 1d4 damage to one target within far.\n\nMushroomfolk. Gentle, mute fungal humanoids, once druids of the Circle.\nAC 9, HP 8, ATK 1 slam +0 (1d4), MV near, S +0, D -1, C +2, I +0, W +2, Ch +0, AL N, LV 1. Rot-Immune. Immune to Mire Rot and all swamp corruption. Mute. Cannot speak. Understands Common and Druidic. Communicates by cap glow, gestures and drawing in dust or spores. Soothing Spores (1/day). Touch heals one creature for 1d4 HP. Defensive Puff. If harmed, DC 12 CON or DISADV on attacks for 1d4 rounds, then it retreats."
+    },
+    "2": {
+        "level": "1f",
+        "name": "Library of Living Records",
+        "description": "A group of small green figures argue in hushed whispers. A mossy black stone fountain with narrow cracks stands in the middle. Towering bookshelves of pristine white holly rise beside a rotten table and chairs, and pale fungus blooms along every shelf.",
+        "bullets": [
+            "**Toadfolk.** Five. Trying to find a way to free their three brethren imprisoned in the bookshelf traps. They defend themselves but flee through the tunnel exit if half or more are dead or severely injured.",
+            "▷ **Grubble.** Leader. Scarred eye, warty, smokes a pipe. Wants to find secret magic to become tribe chief.",
+            "▷ **Dribbit.** Saggy throat sac, dim-witted, patient. Wants to rescue his brother Trork from the bookshelf trap.",
+            "▷ **Plark.** Hunched, oily, twitchy, easily frightened. Wants to impress Grubble, whom he idolizes.",
+            "▷ **Flibber.** Big chunk of his face missing, tongue lolls out. Wants to destroy the Circle's magic for the good of the tribe.",
+            "▷ **Skritch.** Slender and wiry, yellow eyes, shrewd and manipulative. Wants to harness the Circle's power for herself.",
+            "**Pale Cap.** A mushroomfolk archivist sits in the corner patiently sorting crumbled pages into neat piles. The toadfolk are wary of it but have not harmed it. If asked about the fountain, it silently points to a pressed moonpetal lily on a high shelf (see Mushroomfolk).",
+            "**Fountain.** The tumultuous water shows an eerily pale and still reflection, then forms these words:",
+            "▷ *\"A blossom born when the black hour fell, / Moonlit roots in the deep dark well. / Speak and name our sacred flower, / Drink and learn the root of power.\"*",
+            "▷ **Answer: Moonpetal Lily.**",
+            "▷ Answer **right** and drink: you are immune to the bookshelf traps for 24 hours.",
+            "▷ Answer **wrong** and drink: you dry up as if you haven't had water in days.",
+            "**Traps.** 5 elegantly carved bookshelves of lustrous white holly.",
+            "▷ **Activate.** Attempting to remove a book traps you within the wood fibres as you become one of the carvings.",
+            "▷ **Bypass.** See the fountain above.",
+            "▷ **Release.** Dispel Magic (SD 59) or Knock (SD 63) releases those trapped in the last 48 hours.",
+            "**Books.** Most are illegible, crumbling into a mushy heap of mold and parchment. Each round spent carefully searching, roll on the Circle Books table."
+        ],
+        "stats": "Toadfolk. Short anuran humanoids with bulbous eyes, warty skin and a vast mouth with a sticky tongue.\nAC 12, HP 6, ATK 1 spear +1 (1d6) or 1 dart (near) +2 (1d4), MV near (swim), S -1, D +2, C +2, I -1, W +0, Ch -2, AL N, LV 1. Leaping Charge. Jump up to double near and make 1 spear attack with advantage.\n\nMushroomfolk. Gentle, mute fungal humanoids, once druids of the Circle.\nAC 9, HP 8, ATK 1 slam +0 (1d4), MV near, S +0, D -1, C +2, I +0, W +2, Ch +0, AL N, LV 1. Rot-Immune. Immune to Mire Rot and all swamp corruption. Mute. Cannot speak. Understands Common and Druidic. Communicates by cap glow, gestures and drawing in dust or spores. Soothing Spores (1/day). Touch heals one creature for 1d4 HP. Defensive Puff. If harmed, DC 12 CON or DISADV on attacks for 1d4 rounds, then it retreats."
+    },
+    "3": {
+        "level": "1f",
+        "name": "Vestry of Mosscloaks",
+        "description": "A black goat lounges on a pile. Ragged green-white cloaks hang on hooks along the walls. Cracked stone benches are flanked by unlit iron braziers. The smell of rotting meat is thick, and flies drone everywhere.",
+        "bullets": [
+            "**Barballoch.** Half fae, half demon, wholly insane and covered in buzzing flies. A gift left behind by the Circle's three \"old friends\" from the fen.",
+            "▷ Puts on a veneer of jovial friendliness.",
+            "▷ Thinks he is in charge of this place.",
+            "▷ Makes sure everyone really is a devotee of the Circle and that all books are returned to the library.",
+            "▷ Intermittently patrols the halls looking for intruding outsiders.",
+            "**Pile.** Made of plucked eyeballs. This is Barballoch's lounging spot, where he crafts his poison darts to give to Orav (Area 1).",
+            "▷ **Darts.** 2d10 scattered behind the pile. See the mural traps (Area 1) for poison stats.",
+            "**Clothes.** A tall leaf crown and green-white cloaks with olive embroidered hoods.",
+            "▷ **Leaf Crown.** *Benefit: makes you look like you know what you are talking about when discussing nature lore and herbalism.*",
+            "▷ **Mosscloaks.** 4. One contains a Wand of Magic (Detect Magic (SD 58) and Dispel Magic (SD 59)) hidden in the inner pocket.",
+            "**Under bench.** Buried under dust and muck is *Verdant Needle, a compass always pointing towards the nearest tree.*",
+            "**Braziers.** 6. Full of muddy ash and grime.",
+            "▷ Buried in two are pieces of a **burnt letter** (see Handouts).",
+            "**Questions.** Barballoch uses one of these dependable questions to tell a studying devotee from an intruding outsider.",
+            "▷ **1. Q.** What do the Circle say decay brings? **A.** Renewal (or new life).",
+            "▷ **2. Q.** What do druids wear on their heads? **A.** A leaf crown or a green hood.",
+            "▷ **3. Q.** What do druids always mix when brewing? **A.** Herbs or toadstools.",
+            "▷ **4. Q.** What animal is best to have around magic? **A.** A black goat.",
+            "▷ **5. Q.** What do druids draw on the ground to cast magic? **A.** A ring of stones or runes.",
+            "▷ **6. Q.** Where does a druid make a home? **A.** In the mire or the deep wood.",
+            "**Wrong answer.** He kills you. You have seen too much.",
+            "**Disguise.** Anyone who looks like a druid (mosscloak, leaf crown) gets a second chance.",
+            "**Paranoid.** Afraid someone might steal his precious eyeballs. Stops chasing after 1d4 rounds, returning to his pile."
+        ],
+        "stats": "Barballoch. A mangy black goat covered in pustules, with a sharp tail and a man's face topped with ram's horns.\nAC 14, HP 24, ATK 2 lash +4 (1d8) or 1 hellish bleat, MV near, S +2, D +2, C +2, I -1, W +1, Ch +0, AL C, LV 5. Hellish Bleat. Creatures within double near DC 15 WIS or paralyzed in fear for 1d4 rounds. Carrion Stench. First time within near, DC 12 CON or DISADV on attacks and spellcasting for 5 rounds."
+    },
+    "4": {
+        "level": "1f",
+        "name": "Dormitory of Sleeping Hollows",
+        "description": "A soft murmuring whisper drifts through the room. The smell is pungent, musty manure. White armoires, beds and a writing table sit under a carpet of fungus. A natural shelf of rock leads to a cave exit.",
+        "bullets": [
+            "**Ceiling.** Hidden in darkness high above are 6 hibernating giant bats (SD 198).",
+            "▷ **Awaken.** A sharp noise or very bright light awakens 1d3 per round.",
+            "**Whisper.** The ghost of Jane (see Ghost of Jane) is trying to chant a protective spell but cannot remember the words anymore.",
+            "▷ Hides in the wardrobe where she died.",
+            "**Lanternstalk.** A mushroomfolk vigil-keeper sits cross-legged before the wardrobe, its cap glowing a soft blue. It has kept watch over Jane for longer than it can count. It will not stop you from burying her, and will help dig (see Mushroomfolk).",
+            "**Armoires.** 2. Dilapidated wood with iron knobs. Cracked and splintered.",
+            "▷ Several tattered white dressing gowns.",
+            "▷ A black robe with a half-sewn patch.",
+            "▷ Skeletal remains in the fetal position.",
+            "▷ Hidden under spare linen is a book. Roll on the Circle Books table.",
+            "**Beds.** 4. Covered in bat droppings.",
+            "**Bedstands.** 4. Splintered wood with small, creaky drawers.",
+            "▷ **1.** 1d4 *Whitching Candles*: give ADV on spellcasting checks when lit and held. Burn for 1 hour, cannot be extinguished.",
+            "▷ **2.** Leatherbound diary with a dried Moonpetal Lily pressed inside the cover.",
+            "▷ **3.** Sewing kit and 6 black patches.",
+            "▷ **4.** Small bag of *Lilydust*: induces calm and mild hallucinations when smoked.",
+            "**Table.** Broken and splintered from fallen pieces of masonry.",
+            "▷ **On table.** Crumbly parchment, an old letter (see Jane's application letter in Handouts), a dried inkwell and a spool of silver thread (10 gp).",
+            "▷ **In drawer.** A leather pouch with 6d6 gold coins and *Ireseeker*, a skull-embossed letter opener which reveals the name and disposition of a letter's author when opened.",
+            "**Diary.** Pages are mostly congealed muck, sloughing out in wet lumps. Each round spent studying the remaining pages yields a random piece of legible writing (d10).",
+            "▷ **1.** *...won't listen. The book says she must, but if Sister Elsbeth would just...*",
+            "▷ **2.** *...hold my breath like she said, but the whispers still come at night...*",
+            "▷ **3.** *...too late to turn back now, names have power and it knows...*",
+            "▷ **4.** *...her voice. Something else spoke through Mother Iselda, it wasn't...*",
+            "▷ **5.** *...its ink moves on the page like moss creeping over stone...*",
+            "▷ **6.** *...spoke the name and the walls breathed out spores and whispers...*",
+            "▷ **7.** *...the three crones came again with gifts. Mother says they are old friends of the Circle. I do not like how they smile at the roots...*",
+            "▷ **8.** *...grinning shapes. Mouths too many to count. And the sound, like a...*",
+            "▷ **9.** *...Brother Aldric has stopped speaking. Caps bloom along his arms and he smiles as if he can finally hear everything...*",
+            "▷ **10.** *...the quiet ones tend the halls now. The rot does not touch them. Perhaps that is the mercy of it...*"
+        ],
+        "stats": "Giant Bat. Leathery, eagle-sized mammal with a taste for flesh.\nAC 12, HP 9, ATK 1 bite +2 (1d6), MV near (fly), S -1, D +2, C +0, I -3, W +1, Ch -3, AL N, LV 2.\n\nShadow. Flitting, sentient shadows in the vague shape of a human.\nAC 12, HP 15, ATK 2 touch +2 (1d4 + drain), MV near (fly), S -4, D +2, C +2, I -2, W +0, Ch -1, AL C, LV 3. Drain. DC 12 CON or target's STR reduced by 1. At 0 STR, target dies and becomes a shadow.\n\nMushroomfolk. Gentle, mute fungal humanoids, once druids of the Circle.\nAC 9, HP 8, ATK 1 slam +0 (1d4), MV near, S +0, D -1, C +2, I +0, W +2, Ch +0, AL N, LV 1. Rot-Immune. Immune to Mire Rot and all swamp corruption. Mute. Cannot speak. Understands Common and Druidic. Communicates by cap glow, gestures and drawing in dust or spores. Soothing Spores (1/day). Touch heals one creature for 1d4 HP. Defensive Puff. If harmed, DC 12 CON or DISADV on attacks for 1d4 rounds, then it retreats."
+    },
+    "5": {
+        "level": "1f",
+        "name": "Communion Chamber",
+        "description": "A throbbing sensation pulses just beneath hearing. The cracked walls are covered in faded runes. Two tables and a lectern stand atop a dais. A small wand bobs on the murky water. Two mushroomfolk stand at the foot of the dais, caps trembling, and gently shake their heads at anyone who approaches the book.",
+        "bullets": [
+            "**Sensation.** Becomes stronger the closer you get to the book atop the lectern.",
+            "**Runes.** Protective containment charms to keep out spirits and fae magic.",
+            "▷ Also works to keep them in.",
+            "**Iron table.** Polished to a mirror sheen. Books are heaped among glass bowls and clumps of melted wax.",
+            "▷ **Books.** 2. Roll on the Circle Books table for one. The other is *Sister Elsbeth's Chronicle*, a tome detailing several advanced alchemical recipes.",
+            "▷ **Bowls.** 3 (100 gp each). Melted quartz inlaid with gold, silver and platinum. Used in alchemy for mixing liquids, sound and light. No two are the same.",
+            "**Sister Elsbeth.** The once cheerful alchemy teacher of the Circle.",
+            "▷ **Cursed.** Now a mimic (SD 232), pretending to be one of the 3 bowls.",
+            "▷ **Speaking her name.** Make a DC 15 CHA check, on a success she is stunned for 1d4 rounds.",
+            "**Marble table.** Cracked and broken by debris. Strewn with moldy scrolls and crusted with ancient ink stains.",
+            "▷ **Scrolls.** 5. Roll a d6 for each, on a 1-2 it falls apart when touched, its magic spent.",
+            "▷ Scrolls of: Detect Magic (SD 58), Hold Portal (SD 62), Knock (SD 63), Magic Circle (SD 65), Silence (SD 71).",
+            "**Lectern.** Carved from a trunk of white holly and engraved with runes. Three crescent moons hold a closed book. Three braided locks of hair, grey, green and black, are knotted around its base.",
+            "▷ **Trap.** Any chaotic creature within close DC 18 CHA or blinded for 1d4 hours.",
+            "▷ **Book.** *Threshold of Twilight* (see below). Touching it dissipates the sensation, angering Sister Elsbeth and Mother Iselda.",
+            "**Wand.** Broken, its magic long gone.",
+            "**Mother Iselda.** The once austere leader of the Circle, who taught that rot is only nature's way of beginning again.",
+            "▷ **Cursed.** Now a gibbering mouther (SD 220), lurking in the water and luring the unwary to her with an old magic wand.",
+            "▷ **Speaking her name.** Make a DC 15 CHA check, on a success she stops gibbering.",
+            "**Threshold of Twilight.** An iron-clasped tome whose midnight pages draw you in with gossamer ink of glimmering starlight. A gift from the three crones.",
+            "▷ **Effect.** 1/day cast Plane Shift (SD 66), sending you to a fae realm of forbidden magic for 2d12 hours. (If you want the hags to appear, this is the road to their drowned court.)",
+            "▷ **Curse.** Roll a d10 + WIS on your return. **1-5:** the rot takes root and you transform into a random monster equal to your level within 2d4 days. **6-8:** 1d4 spirits or demons follow you back. **9+:** you return subtly changed with a minor fae or fungal feature and a +1 to any stat."
+        ],
+        "stats": "Mushroomfolk. Gentle, mute fungal humanoids, once druids of the Circle.\nAC 9, HP 8, ATK 1 slam +0 (1d4), MV near, S +0, D -1, C +2, I +0, W +2, Ch +0, AL N, LV 1. Rot-Immune. Immune to Mire Rot and all swamp corruption. Mute. Cannot speak. Understands Common and Druidic. Communicates by cap glow, gestures and drawing in dust or spores. Soothing Spores (1/day). Touch heals one creature for 1d4 HP. Defensive Puff. If harmed, DC 12 CON or DISADV on attacks for 1d4 rounds, then it retreats.\n\nMimic. Beasts that look like objects.\nAC 12, HP 23, ATK 2 bite +5 (1d8 + stick), MV near, S +2, D +0, C +1, I -2, W +0, Ch -3, AL L, LV 5. Stick. DC 15 STR or adhere to target; auto-hit with bite. DC 15 STR on turn to remove.\n\nGibbering Mouther. Crawling masses of slime with dozens of screeching, lipless mouths and wet eyeballs.\nAC 8, HP 21, ATK 2 bite +3 (1d8 + latch), MV near (climb, swim), S +2, D -2, C +3, I -3, W +0, Ch +3, AL N, LV 4. Gibbering. Creatures within near DC 12 WIS on turn or take a random action (d8): 1-3 do nothing, 4-5 move in a random direction, 6-7 attack nearest creature, 8 flee. Latch. Attach to bitten target; bites auto-hit next round. DC 12 STR on turn to tear off."
+    },
+    "M": {
+        "level": "1f",
+        "name": "Mushroomfolk",
+        "description": "Druids who have fully succumbed to the rot. Their skin is pale and soft, their heads crowned with caps that glow faintly in the dark. They are immune to the swamp's direct corruption, so their senses and wits have returned, but they can no longer speak. They are not hostile. They tend the halls, keep the moss and fungus in balance and quietly stop the temple from becoming nothing but rot and teeth.",
+        "bullets": [
+            "**Attitude.** Calm and watchful. They do not attack unless harmed. Harm one and the rest withdraw and will not help you again.",
+            "**Communication.** They understand Common and Druidic. They answer with cap glow, gestures, nods and by drawing in dust or spores. Reward clever, patient players.",
+            "**Cap glow.** **Blue:** calm or welcome. **Amber:** caution or warning. **Red:** danger close. **Green:** gratitude. **Flickering:** grief.",
+            "**What they will do.** Heal 1d4 HP once per day each, point out safe paths, guide you to Jane's bones, trade fungal remedies, and physically stand between you and the Threshold of Twilight.",
+            "**What they will not do.** Fight for you, enter the Communion Chamber water, or leave the temple.",
+            "**Rot-immune.** They cannot catch Mire Rot or be harmed by swamp corruption, which is why they can walk the flooded halls unharmed.",
+            "**Their grief.** Many remember who they were. Some still wear scraps of their old robes. They cannot tell you the hags are behind it, but they know the three crones' braids by smell.",
+            "**Faces in the crowd.** Mossback (gardener, Area 1), Pale Cap (archivist, Area 2), Lanternstalk (vigil-keeper, Area 4), and the two Sentinels at the dais (Area 5).",
+            "**Random encounter.** See the d6 table. They can turn a tense crawl into a quiet moment of aid."
+        ],
+        "stats": "Mushroomfolk. Gentle, mute fungal humanoids, once druids of the Circle.\nAC 9, HP 8, ATK 1 slam +0 (1d4), MV near, S +0, D -1, C +2, I +0, W +2, Ch +0, AL N, LV 1. Rot-Immune. Immune to Mire Rot and all swamp corruption. Mute. Cannot speak. Understands Common and Druidic. Communicates by cap glow, gestures and drawing in dust or spores. Soothing Spores (1/day). Touch heals one creature for 1d4 HP. Defensive Puff. If harmed, DC 12 CON or DISADV on attacks for 1d4 rounds, then it retreats."
+    },
+    "B": {
+        "level": "1f",
+        "name": "Circle Books (d10)",
+        "description": "Duplicate rolls yield ruined books that crumble into mush. Each is a spell-book for the person who reads it carefully.",
+        "bullets": [
+            "**1. The Moonroot Cipher.** Filled with cryptic runes for channeling moonlight. 1/day cast Light while in moonlight.",
+            "**2. The Duskbark Verses.** A collection of eerie chants meant to bend shadows. 1/day cast Invisibility while in dim light or dark.",
+            "**3. Binding the Unburied.** A dark manual on manipulating spirits. 1/day summon a ghost which obeys a single command for 1 hour.",
+            "**4. Briar Threads.** Instructions on weaving protective charms. Reader learns to cast Alarm with INT.",
+            "**5. The Bonded Covenant.** A sinister tome of binding contracts through blood (the crones' hand is plain in it). 1/week create a magical pact with another creature, enforcing the conditions for 7 days.",
+            "**6. The Woven Leaf.** A delicate tome on crafting leaf charms from silver thread. 1 hour crafting. +1 WIS for 24 hours.",
+            "**7. The Rootquill.** An inky dark book written by the hands of spirits. 1/day cast Sending. The message writes itself onto a nearby surface only visible by the target.",
+            "**8. The Wellspring Codex.** A study on water manipulation. 1/day cast Control Water.",
+            "**9. The Mist Grimoire.** An iridescent book about realms between shadows. 1/day cast Misty Step from shadow to shadow.",
+            "**10. The Mirror Pool Manuscript.** A silvery book discussing illusion and reflection magic. 1/day cast Illusion."
+        ],
+        "stats": ""
+    },
+    "H": {
+        "level": "1f",
+        "name": "Handouts",
+        "description": "Player handouts found in the temple.",
+        "bullets": [
+            "**Burnt Letter (Area 3).** Two torn pieces, found in separate braziers. Left piece, line by line: *\"This is the last\" / \"this letter El\" / \"remember\" / \"of this circle,\" / \"bother attendi\" / \"The word is Moon\" / \"It quite frankly\" / \"you are still be\" / \"Make sure\" / \"after read\" / \"finds it!\"*",
+            "▷ Right piece, line by line: *\"time I send you\" / \"eanor. If you cannot\" / \"one simple detail\" / \"why do you even\" / \"ng this temple?\" / \"petal Lily!\" / \"am azes me that\" / \"ing taught here.\" / \"to b urn this letter\" / \"i ng it before anyone\"*",
+            "▷ **Whole:** *This is the last time I send you this letter Eleanor. If you cannot remember one simple detail of this circle, why do you even bother attending this temple? The word is Moonpetal Lily! It quite frankly amazes me that you are still being taught here. Make sure to burn this letter after reading it before anyone finds it!*",
+            "**Jane's Application Letter (Area 4).**",
+            "▷ *To the esteemed Mother Iselda, I write you with trembling hand as I am now utterly alone and without heart. I still hold dear the lily you gifted when you healed my poor mother and carry it in my diary always. But now she is gone and I long to find a place in this world alongside the Sisters of the Leaf. Please, I will contently sweep your floors and tend your fires. Whatever you ask of me, if only I might listen and learn your ways. Your humble supplicant, Jane.*"
+        ],
+        "stats": ""
+    },
+    "J": {
+        "level": "1f",
+        "name": "Ghost of Jane",
+        "description": "Diligent and kind-hearted, Jane was the Circle's youngest initiate, accepted mere weeks before the collapse. When the elders succumbed to the Threshold of Twilight and shadowed horrors poured into the temple, she hid in a wardrobe and tried to recite the protective charms she had been studying. It was futile. Her spirit lingers, trapped in the echoes of that night.",
+        "bullets": [
+            "**Personality.** Her psyche is shattered, first by her violent death and then by long years of darkness and solitude. She is still trying to cast protection from evil (SD 68) but knows only half the words in the wrong order.",
+            "**Protection From Evil.** Casting this on Jane brings a fleeting clarity as she reveals what little she knows of what happened to the Circle, including the three crones who brought gifts.",
+            "▷ Doing this angers two nearby shadows (SD 250) who delight in her anguish.",
+            "**Bury.** If her bones are given a proper burial, her spirit can finally rest. The mushroomfolk will help.",
+            "▷ The next time one of the PCs fully dies, she brings them back to 1 HP before dissipating forever.",
+            "**Jane's Warnings (read like nursery rhymes).**",
+            "▷ *\"Shadows slither, thin and tall, / They taste your name and take it all. / Linger long beneath the leaf, / And one more shade will mourn your grief.\"*",
+            "▷ *\"Threshold green and twilight deep, / Wish upon it, wake to weep. / Step inside and lose your track, / The one who left is not coming back.\"*",
+            "▷ *\"Wand that bobs upon the swell, / Rings the hunger's hollow bell. / Reach for it and you will find, / The pool had you in mind.\"*",
+            "▷ *\"Drink the water, name it true, / Lest the fountain drinks of you. / Beneath a moon, petals bloom, / Lily's pale and dead too soon.\"*",
+            "▷ *\"Voices lost, names remain, / Call it out to cleanse the stain. / Let it fall upon their ear, / Their truest name is what they fear.\"*",
+            "▷ *\"Ink that crawls like creeping moss, / Every word will cost you loss. / Read it through and read it well, / You may not like the tale it tells.\"*",
+            "▷ *\"Count your shadows, count them right, / One too many in the light. / Blink again, it's just your own, / Until you find you're not alone.\"*",
+            "▷ *\"Three fair bowls of quartz and gold, / One is hungry, young and old. / Reach for treasure, reach for greed, / Find the bowl that wants to feed.\"*"
+        ],
+        "stats": "Shadow. Flitting, sentient shadows in the vague shape of a human.\nAC 12, HP 15, ATK 2 touch +2 (1d4 + drain), MV near (fly), S -4, D +2, C +2, I -2, W +0, Ch -1, AL C, LV 3. Drain. DC 12 CON or target's STR reduced by 1. At 0 STR, target dies and becomes a shadow."
+    }
+};
+        const popupContainer = document.getElementById('popupContainer');
+        let popupZIndex = 20;
+        let popupOffset = 0;
+
+        function createPopup(titleText, contentBuilder) {
+            const popup = document.createElement('section');
+            popup.className = 'popup open';
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'false');
+
+            const head = document.createElement('div');
+            head.className = 'popup-head';
+
+            const title = document.createElement('strong');
+            title.textContent = titleText;
+
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close popup');
+            close.addEventListener('click', () => popup.remove());
+
+            const body = document.createElement('div');
+            body.className = 'popup-body';
+
+            head.append(title, close);
+            popup.append(head, body);
+            popupContainer.appendChild(popup);
+
+            // cascade popups
+            const offset = (popupOffset++ % 2) * 28;
+            popup.style.left = `${offset}px`;
+            popup.style.top = `${offset}px`;
+            popup.style.zIndex = ++popupZIndex;
+
+            contentBuilder(body);
+            makeDraggable(popup, head);
+
+            popup.addEventListener('pointerdown', () => {
+                popup.style.zIndex = ++popupZIndex;
+            });
+
+            return popup;
+        }
+
+        function makeDraggable(popup, handle) {
+            let dragging = false;
+            let dx = 0;
+            let dy = 0;
+
+            handle.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                popup.style.zIndex = ++popupZIndex;
+                const rect = popup.getBoundingClientRect();
+                dx = e.clientX - rect.left;
+                dy = e.clientY - rect.top;
+                popup.style.left = rect.left + 'px';
+                popup.style.top = rect.top + 'px';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const maxX = window.innerWidth - popup.offsetWidth;
+                const maxY = window.innerHeight - 45;
+                popup.style.left = Math.max(0, Math.min(maxX, e.clientX - dx)) + 'px';
+                popup.style.top = Math.max(0, Math.min(maxY, e.clientY - dy)) + 'px';
+            });
+
+            handle.addEventListener('pointerup', () => dragging = false);
+            handle.addEventListener('pointercancel', () => dragging = false);
+        }
+
+        // turn **word** bold
+        function fmt(el, text) {
+            text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+                if (i % 2) {
+                    const b = document.createElement('strong');
+                    b.textContent = part;
+                    el.appendChild(b);
+                } else if (part) {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function openRoom(id) {
+            const r = rooms[id];
+            if (!r) return;
+
+            if (r.level) setLevel(r.level);
+
+            createPopup((/^\d+$/.test(id) ? 'Area ' + id + ': ' : '') + r.name, body => {
+                const p = document.createElement('p');
+                fmt(p, r.description);
+                body.appendChild(p);
+
+                const ul = document.createElement('ul');
+                r.bullets.forEach(item => {
+                    const li = document.createElement('li');
+                    fmt(li, item.trim());
+                    if (li.textContent.startsWith('▶')) li.classList.add('no-bullet');
+                    if (li.textContent.startsWith('▷')) {
+                        li.classList.add('no-bullet');
+                        li.style.marginLeft = '18px';
+                    }
+                    ul.appendChild(li);
+                });
+                if (r.bullets.length) {
+                    const h = document.createElement('h3');
+                    h.textContent = 'Room key';
+                    body.appendChild(h);
+                    body.appendChild(ul);
+                }
+
+                if (r.stats) {
+                    const sh = document.createElement('h3');
+                    sh.textContent = 'Creature / special stats';
+                    body.appendChild(sh);
+
+                    const pre = document.createElement('div');
+                    pre.className = 'stats';
+                    pre.textContent = r.stats;
+                    body.appendChild(pre);
+                }
+            });
+        }
+
+        // can probably dump this, just open toolbox
+        const statblocks = [];
+        function openStatblocks() {
+            const popup = createPopup('Statblocks', body => {
+                statblocks.forEach(s => {
+                    const h = document.createElement('h3');
+                    h.textContent = s.name;
+                    body.appendChild(h);
+
+                    const d = document.createElement('p');
+                    const em = document.createElement('em');
+                    em.textContent = s.description;
+                    d.appendChild(em);
+                    body.appendChild(d);
+
+                    const l = document.createElement('p');
+                    fmt(l, s.line);
+                    body.appendChild(l);
+
+                    s.traits.forEach(t => {
+                        const p = document.createElement('p');
+                        fmt(p, t);
+                        body.appendChild(p);
+                    });
+                });
+            });
+            popup.style.width = 'min(620px, calc(100vw - 20px))';
+        }
+
+        document.querySelectorAll('[data-room]').forEach(el => {
+            el.addEventListener('click', () => openRoom(el.dataset.room));
+        });
+
+        document.querySelector('.statblocks').addEventListener('click', openStatblocks);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            popupContainer.replaceChildren();
+        });
+
+        const search = document.getElementById('search');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            document.querySelectorAll('.room-chip').forEach(el => {
+                const r = rooms[el.dataset.room], text = ('Area ' + el.dataset.room + ' ' + r.name + ' ' + r.description + ' ' + r.bullets.join(' ') + ' ' + r.stats).toLowerCase();
+                el.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        });
+        // map levels and party token
+        const PARTY_KEY = 'rotting-leaf-party-state';
+        const mapWrap = document.getElementById('mapWrap');
+        const mapImg = document.getElementById('mapImg');
+        const partyToken = document.getElementById('partyToken');
+        const levelTabs = document.getElementById('levelTabs');
+        const partyState = { level: levels[0].id, pos: {} };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(PARTY_KEY));
+            if (saved) {
+                if (levelById(saved.level)) partyState.level = saved.level;
+                levels.forEach(l => {
+                    const p = saved.pos && saved.pos[l.id];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) partyState.pos[l.id] = { x: p.x, y: p.y };
+                });
+            }
+        } catch (e) { }
+
+        const clampPct = v => Math.max(0, Math.min(100, v));
+        function currentPos() {
+            return partyState.pos[partyState.level] || { ...levelById(partyState.level).start };
+        }
+        function placeToken() {
+            const p = currentPos();
+            partyToken.style.left = p.x + '%';
+            partyToken.style.top = p.y + '%';
+        }
+        function savePartyState() {
+            try { localStorage.setItem(PARTY_KEY, JSON.stringify(partyState)); } catch (e) { }
+        }
+
+        // map switcher
+        function setLevel(id) {
+            const lvl = levelById(id);
+            if (!lvl) return;
+            partyState.level = id;
+            if (mapImg.getAttribute('src') !== lvl.img) mapImg.setAttribute('src', lvl.img);
+            mapImg.alt = lvl.label + ' map';
+            levelTabs.querySelectorAll('button').forEach(btn => {
+                const on = btn.dataset.level === id;
+                btn.setAttribute('aria-pressed', on);
+                btn.style.borderColor = on ? 'var(--accent)' : '';
+                btn.style.color = on ? 'var(--accent)' : '';
+            });
+            document.querySelectorAll('.lvl-panel').forEach(panel => {
+                const p = panel.dataset.panel;
+                panel.classList.toggle('hide', p !== 'all' && p !== id);
+            });
+            placeToken();
+            savePartyState();
+        }
+
+        if (levels.length > 1) {
+            levels.forEach(l => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.level = l.id;
+                btn.textContent = l.label;
+                btn.addEventListener('click', () => setLevel(l.id));
+                levelTabs.appendChild(btn);
+            });
+        } else {
+            levelTabs.remove();
+        }
+
+        partyToken.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            partyToken.setPointerCapture(e.pointerId);
+            partyToken.classList.add('dragging');
+        });
+        partyToken.addEventListener('pointermove', e => {
+            if (!partyToken.hasPointerCapture(e.pointerId)) return;
+            const r = mapWrap.getBoundingClientRect();
+            partyState.pos[partyState.level] = {
+                x: clampPct((e.clientX - r.left) / r.width * 100),
+                y: clampPct((e.clientY - r.top) / r.height * 100)
+            };
+            placeToken();
+        });
+        const endDrag = e => {
+            if (!partyToken.classList.contains('dragging')) return;
+            partyToken.classList.remove('dragging');
+            savePartyState();
+        };
+        partyToken.addEventListener('pointerup', endDrag);
+        partyToken.addEventListener('pointercancel', endDrag);
+
+        const resetPartyBtn = document.getElementById('resetParty');
+        if (resetPartyBtn) resetPartyBtn.addEventListener('click', () => {
+            delete partyState.pos[partyState.level];
+            placeToken();
+            savePartyState();
+        });
+
+        setLevel(partyState.level);
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const openPopups = [...popupContainer.querySelectorAll('.popup')];
+            if (!openPopups.length) return;
+            openPopups.sort((a, b) =>
+                Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex)
+            )[0].remove();
+        });
+    </script>
+
+</body>
+
+</html>
