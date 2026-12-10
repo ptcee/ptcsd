@@ -254,7 +254,7 @@ const ADV = {
     "1312": { url: '', name: 'Golden Waves: The Spiral Hill' },
     "1313": { url: '', name: 'Golden Waves: Seven Eyes Citadel Ruins' },
     "1314": { url: '', name: 'Golden Waves: Seven Eyes Citadel Ruins' },
-    "1315": { url: '', name: 'Blightcreep: The Drowned Wood' },
+    "1315": { url: 'adv/1315.html', name: 'Blightcreep: Burial Mound of Ilya the Cunning' },
     "1316": { url: '', name: 'Blightcreep: The Breathing Bog' },
     "1317": { url: '', name: 'Blightcreep: The Breathing Bog' },
     "1318": { url: '', name: 'Blightcreep: The Breathing Bog' },
