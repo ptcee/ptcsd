@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+    <title>Burial Mound of Ilya the Cunning</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #222;
+            --ink: #eeecea;
+            --muted: #b4b3b2;
+            --bolden: #a5b4e6;
+            --line: #4d4c4c;
+            --accent: #8bf56e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #1d1d1d;
+            border-bottom: 1px solid var(--line);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 12px 0 0;
+            letter-spacing: .03em;
+            font-family: "Pirata One", system-ui;
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 5px;
+            margin-top: 5px;
+            color: var(--accent);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        input {
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 8px 10px;
+            min-width: 190px
+        }
+
+        button {
+            cursor: pointer;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 7px 10px;
+            height: 35px;
+        }
+
+        button:hover {
+            background: var(--line);
+        }
+
+        main {
+            padding: 16px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+        }
+
+        .summ {
+            font-size: 10px;
+
+            p {
+                margin: 0 5px;
+            }
+        }
+
+        #legend {
+            display: flex;
+            flex-direction: column;
+            width: min(100%, 900px);
+            margin: 0 auto;
+            margin-top: 10px;
+        }
+
+        .map-wrap {
+            position: relative;
+            width: min(100%, 900px);
+            box-shadow: 0 8px 32px var(--panel);
+            line-height: 0;
+        }
+
+        .map-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .instructions {
+            max-width: 900px;
+            margin: 12px auto;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #room-list {
+            max-width: 900px;
+            margin: 14px auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+
+            button {
+                width: 33%;
+                margin-top: 3px;
+            }
+        }
+
+        .room-chip {
+            font-size: 13px;
+        }
+
+        .popup {
+            position: fixed;
+            z-index: 10;
+            left: calc(50% - 210px);
+            top: 90px;
+            width: min(420px, calc(100vw - 20px));
+            max-height: calc(100vh - 110px);
+            background: var(--panel);
+            border: 1px solid var(--muted);
+            border-radius: 8px;
+            box-shadow: 0 16px 48px var(--bg);
+            display: none;
+            overflow: hidden;
+            resize: both;
+            min-width: 280px;
+            min-height: 180px;
+        }
+
+        .popup.open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-head {
+            background: var(--line);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .popup-head strong {
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .popup-head button {
+            padding: 3px 9px;
+        }
+
+        .popup-body {
+            padding: 14px;
+            overflow: auto;
+            line-height: 1.5;
+        }
+
+        .popup-body h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--accent);
+            margin: 16px 0 6px;
+        }
+
+        .popup-body p {
+            margin: 0 0 10px;
+        }
+
+        .popup-body ul {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        .popup-body li {
+            margin: 0 0 7px;
+        }
+
+        strong {
+            color: var(--bolden);
+        }
+
+        .stats {
+            white-space: pre-wrap;
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            padding: 10px;
+            margin-top: 12px;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .popup-body li.no-bullet {
+            list-style: none;
+        }
+
+        .party-token {
+            position: absolute;
+            z-index: 4;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--ink);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--bolden), 0 3px 10px var(--bg);
+            display: grid;
+            place-items: center;
+            font: 800 15px/1 system-ui, sans-serif;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            padding: 0;
+        }
+
+        .party-token:hover {
+            background: var(--bolden);
+        }
+
+        .party-token.dragging {
+            cursor: grabbing;
+            box-shadow: 0 0 0 3px var(--bolden), 0 6px 16px var(--bg);
+        }
+
+        .extrabtns {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 10px;
+            display: none;
+        }
+
+        .rngenc {
+            width: 20%;
+            padding-right: 10px;
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 10px;
+            }
+
+            td,
+            th {
+                border: 1px solid var(--ink);
+                padding: 8px;
+            }
+
+            tr:nth-child(even) {
+                background-color: var(--panel);
+            }
+
+            tr:hover {
+                background-color: var(--line);
+            }
+        }
+
+        .btmsection {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* check then delete from inline */
+        #levelTabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        @media(max-width:600px) {
+            main {
+                padding: 8px;
+            }
+
+            header {
+                position: static;
+            }
+
+            .popup {
+                left: 10px !important;
+                top: 80px !important;
+                width: calc(100vw - 20px);
+                max-height: 75vh;
+                resize: vertical;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Burial Mound of Ilya the Cunning</h1><span id="levelTabs" role="group"></span><input id="search" placeholder="Find a room or keyword..."><button id="reset">Close Pops</button>
+    </header>
+    <main>
+        <div class="top">
+            <div class="rngenc">
+                <div class="summ">
+                    <p><strong>Danger Level.</strong> Risky. (2rds)</p>
+                    <p><strong>Light.</strong> Darkness.</p>
+                </div>
+                <div class="lvl-panel" data-panel="all">
+                    <h2>Random Encounters</h2>
+                    <table>
+                        <tr>
+                            <th>d6</th>
+                            <th>details</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>Sounds of throaty growls (<strong>3 wolves</strong> are double near)</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Sounds of pitter-patter (<strong>4 giant centipedes</strong> are near)</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Smell of rotten almond (<strong>centipede swarm</strong> is close)</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Smell of rotten lemon (an <strong>ochre jelly</strong> is near)</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Sounds of angered whispers from Area 10. No effect</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Sounds of flipping through a book's pages. No effect</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="map-wrap" id="mapWrap">
+                    <img id="mapImg" src="adv-maps/burialmound-surface.png" alt="Dungeon map">
+
+                    <button class="party-token" id="partyToken" type="button" title="Drag to move the party">⚔️</button>
+                </div>
+                <div id="legend">
+                    <div class="extrabtns">
+                        <button class="statblocks">Statblocks</button>
+                    </div>
+                    <div id="room-list">
+                        <button class="room-chip" data-room="1">Area 1: Outer Mound</button>
+                        <button class="room-chip" data-room="2">Area 2: Left Entrance</button>
+                        <button class="room-chip" data-room="3">Area 3: Right Entrance</button>
+                        <button class="room-chip" data-room="4">Area 4: Grand Statued Hall</button>
+                        <button class="room-chip" data-room="5">Area 5: Tomb of Ilya the Cunning</button>
+                        <button class="room-chip" data-room="6">Area 6: Embalming Room</button>
+                        <button class="room-chip" data-room="7">Area 7: Dripping Glittering Cave</button>
+                        <button class="room-chip" data-room="8">Area 8: Breeding Grounds</button>
+                        <button class="room-chip" data-room="9">Area 9: Feeding Cave</button>
+                        <button class="room-chip" data-room="10">Area 10: Tomb of Nastya the Wise</button>
+                        <button class="room-chip" data-room="11">Area 11: Magically Barred Hallway</button>
+                        <button class="room-chip" data-room="12">Area 12: Hall of the Hunter</button>
+                        <button class="room-chip" data-room="13">Area 13: Vault of the Guardian</button>
+                        <button class="room-chip" data-room="14">Area 14: Shrine to Ramlaat</button>
+                        <button class="room-chip" data-room="V">Ritual of Ramlaat</button>
+                        <div class="btmsection">
+                            <div class="other">
+                                <h2>OTHER INFO</h2>
+                                <p><em>A champion's mound, swallowed by the swamp. The dead are still house-proud.</em></p>
+
+                                <h3>Where It Stands.</h3>
+                                <p>The <strong>Golden Wave Plains</strong> hold several burial mounds raised over the centuries to the legendary warriors of <strong>Frostholm</strong>. This one, the mound of <strong>Ilya the Cunning</strong>, was originally out in the golden waves. The expansion of the <strong>Blightcreep</strong> has overtaken it. Rot-lichen, sour mist, black-green mire and swamp creatures now press in around the standing stones.</p>
+
+                                <h3>General Information.</h3>
+                                <p>The burial mound is unlit. Ceilings are ten feet high.</p>
+
+                                <h3>Hooks and Rumors.</h3>
+                                <p>A hunter out on the plains swears he hears whispers near the burial mound, urging him to come forth.</p>
+                                <p>The legendary champion Ilya the Cunning was favoured by the god Ramlaat and was granted a magic bow. All of Frostholm's champions are buried with their legendary weapons.</p>
+                                <p>Three outsiders went to investigate the burial mound. Two of them never returned. The third one became a drunk. He calls himself a coward and a traitor.</p>
+                                <p>Frostholm wants the mound reclaimed, or at least its dead honoured, before the Creep swallows it entirely.</p>
+
+                                <h3>Creatures.</h3>
+                                <p>Creature levels run from LV 1 to LV 8. The Bronze Statue (Area 13) is the toughest fight and can be avoided.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+    <div id="popupContainer"></div>
+
+    <script>
+        const levels = [
+            {
+                "id": "0f",
+                "label": "Surface",
+                "img": "adv-maps/burialmound-surface.png",
+                "start": {
+                    "x": 50,
+                    "y": 88
+                }
+            },
+            {
+                "id": "1f",
+                "label": "The Mound",
+                "img": "adv-maps/burialmound-interior.png",
+                "start": {
+                    "x": 33,
+                    "y": 90
+                }
+            }
+        ];
+        const levelById = id => levels.find(l => l.id === id);
+
+        const rooms = {
+    "1": {
+        "level": "0f",
+        "name": "Outer Mound",
+        "description": "The gold of the plains ends in a ragged line. Beyond it the Blightcreep has crept across a grassy knoll, black-green rot lapping at erected limestone monoliths that still stand clear. Slithers of mist hover above sickly yellow daffodils pushing through the muck.",
+        "bullets": [
+            "**Monoliths.** Weathered carvings dissolved by precipitation. A bearded man, a bear and an ox can be discerned. A Frostholm champion's mark is scratched near each base.",
+            "**Knoll.** Bones and scat are surrounded by wolf tracks.",
+            "**The Creep.** Everything outside the standing stones is rotting. The mound was once in the Golden Waves. It is now just inside the Blightcreep."
+        ],
+        "stats": ""
+    },
+    "2": {
+        "level": "1f",
+        "name": "Left Entrance",
+        "description": "A musky smell marks this entrance. Roughhewn stairs with prints of clawed paws lead down into the darkness. Patches of rot-lichen cover the walls.",
+        "bullets": [
+            "**Paws.** 8 wolves made this their den. 3 of the wolves are out hunting. 1 wolf is down the stairs and will alarm the other 4 with threatening growls."
+        ],
+        "stats": "Wolf. AC 12, HP 10, ATK 1 bite +2 (1d6), MV double near, S +2, D +2, C +1, I -2, W +1, Ch +0, AL N, LV 2. Pack Hunter. Deals +1 damage while an ally is close."
+    },
+    "3": {
+        "level": "1f",
+        "name": "Right Entrance",
+        "description": "Roughhewn stairs lead down into the darkness. The walls are immaculate, with a sour hint of rotten lemon coming from below. Down the stairs a heap lies in the dark.",
+        "bullets": [
+            "**Heap.** A large yellow patch of trembling mucus covers the carcass of a dissolved wolf (**Ochre Jelly**). Another Ochre Jelly hangs above the ceiling and will drop down if someone comes close."
+        ],
+        "stats": "Ochre Jelly. AC 9, HP 20, ATK 2 tentacle +3 (1d6), MV near (climb), S +2, D -1, C +2, I -4, W -3, Ch -4, AL N, LV 4. Split. If cut or chopped, split into two smaller oozes (divide remaining HP between both). Can split up to four times."
+    },
+    "4": {
+        "level": "1f",
+        "name": "Grand Statued Hall",
+        "description": "Snarling wolves defend their territory. Six unpretentiously carved statues stand in the middle of the grand hallway. Entryways around the hall are mostly sealed. A monstrous shape is lying next to the northern wall.",
+        "bullets": [
+            "**Wolves.** 5 wolves inhabit the territory near the exit. 3 of the pack are out hunting.",
+            "**Entryways.**",
+            "▷ A magical black barrier closes the way to **Area 5**, the same as to Area 11. Nothing can be heard.",
+            "▷ An accessible stairway leads down to **Area 6**.",
+            "▷ The path leading to **Area 7** and **Area 8** is blocked by a mixture of membrane, leaves and rotting wood. A smell of fermented almonds. Scuttering can be heard from within.",
+            "▷ A magical black barrier closes the way to **Area 11**, the same as Area 5. The sound of agonized scratching and scraping can be heard from the other side.",
+            "**Statues.** Represent Ilya the Cunning in different poses. Upon inspection they can be turned around. When **all face west**, the magical barrier to Area 5 is removed. When **all face east**, the barrier to Area 11 is removed. One statue is now facing west.",
+            "**Shape.** An exoskeleton molt larger than a 10 ft tree trunk. Something massive has shed its skin."
+        ],
+        "stats": "Wolf. AC 12, HP 10, ATK 1 bite +2 (1d6), MV double near, S +2, D +2, C +1, I -2, W +1, Ch +0, AL N, LV 2. Pack Hunter. Deals +1 damage while an ally is close."
+    },
+    "5": {
+        "level": "1f",
+        "name": "Tomb of Ilya the Cunning",
+        "description": "A dust-caked dais with a modest stone sarcophagus. Musty bookcases with moulded books cover the walls.",
+        "bullets": [
+            "**Dais.** Stepping up makes an apparition appear. It is sitting down the side reading a book. Long hair in a tail, braided beard. Dressed in leather that holds two daggers.",
+            "**Apparition.** The ghost of Ilya the Cunning responds to communication or starts talking when the sarcophagus is touched: *\"You're not ordinary grave robbers are you? I can sense some heroism among you.\"* Attacks if the leather and daggers are taken without permission from the sarcophagus.",
+            "**Communicates.**",
+            "▷ He wants his grave cleaned out of intruders and will gladly exchange his leather and silver daggers for that.",
+            "▷ Presses the PCs to leave the mushrooms alone. They are his wife's pride and joy.",
+            "▷ Doesn't mention his bow himself. If asked, says it is for the champion of Ramlaat, a great hunter. Ilya sacrificed a giant bear.",
+            "**Sarcophagus.** Inside lie the desiccated remains of Ilya the Cunning. **Treasure:** +1 leather armour (100 gp) and two silver daggers (10 gp each).",
+            "**Books.** A wide array of partially dissolved books. It takes one turn to find one book that is still (partially) readable. Roll 1d4:",
+            "▷ **1.** *The Ways of Ramlaat* explains the necessary steps required for the ritual in Area 14.",
+            "▷ **2.** An untitled volume describes the location of the Temple of Ramlaat, deep in the Blightcreep.",
+            "▷ **3.** *The Champion of Ramlaat.* Ramlaat chooses his champion after the proper sacrifice of a gargantuan mammalian animal.",
+            "▷ **4.** *A History of Kosschei the Deathless* speaks of a great immortal conjurer who once subjugated the lands beyond the Golden Waves."
+        ],
+        "stats": "Ghost of Ilya the Cunning or Nastya the Wise. AC 13, HP 27, ATK 2 death touch +5 (1d8 + life drain) or 1 possess, MV near (fly), S -2, D +3, C +0, I +0, W +0, Ch +4, AL C, LV 6. Greater Undead. Immune to morale checks. Only damaged by silver or magical sources. Incorporeal. In place of attacks, become corporeal or incorporeal. Life Drain. 1d4 CON damage. Death if reduced to 0 CON. Possess. Must be corporeal. One target, close range. Contested CHA check. If ghost wins, it inhabits the target's body and controls it for 2d4 rounds."
+    },
+    "6": {
+        "level": "1f",
+        "name": "Embalming Room",
+        "description": "A table with embalming tools and six stone jugs filled with oil.",
+        "bullets": [
+            "**Oil.** The six jugs are filled with flammable oil."
+        ],
+        "stats": ""
+    },
+    "7": {
+        "level": "1f",
+        "name": "Dripping Glittering Cave",
+        "description": "Illumination from glowing mushrooms reflects on the shimmering walls. Tiny translucent centipedes are feeding on the glowing mushrooms. Water drips in a small crystalline pool.",
+        "bullets": [
+            "**Pool.** Drinking from the pool is rewarded with a one-time blessing: *protection from evil* for three days. The water can be taken, but it works only once per person and the three days still apply. It is the only clean water in the mound."
+        ],
+        "stats": ""
+    },
+    "8": {
+        "level": "1f",
+        "name": "Breeding Grounds",
+        "description": "Sticky strands of webbing. Egg sacks clustered around. Small centipedes are feeding on their own larvae's exoskeleton.",
+        "bullets": [
+            "**Swarm.** They protect the eggs and charge as a group to the nearest PC (**Centipede Swarm**)."
+        ],
+        "stats": "Centipede Swarm. AC 11, HP 18, ATK 3 bite +1 (1d4 + poison), MV near (climb), S -3, D +1, C +0, I -4, W -3, Ch -4, AL N, LV 4. Poison. DC 12 CON or paralyzed 1d4 rounds."
+    },
+    "9": {
+        "level": "1f",
+        "name": "Feeding Cave",
+        "description": "Four Giant Centipedes are busy eating away the wide array of mushrooms. Sticky strands of membrane cover the walls to Area 10.",
+        "bullets": [
+            "**Mushrooms.** Almost all mushrooms have been damaged. Only an intact patch of **Oyster mushrooms** is left alone by the centipedes thus far."
+        ],
+        "stats": "Giant Centipede. AC 11, HP 4, ATK 1 bite +1 (1d4 + poison), MV near (climb), S -3, D +1, C +0, I -4, W -3, Ch -4, AL N, LV 1. Poison. DC 12 CON or paralyzed 1d4 rounds."
+    },
+    "10": {
+        "level": "1f",
+        "name": "Tomb of Nastya the Wise",
+        "description": "A female ghost anxiously paces around with arms crossed, biting her spectral nails. An alcove in the wall contains a modest sarcophagus. Sticky strands of membrane cover the walls to Area 9.",
+        "bullets": [
+            "**Ghost: Nastya the Wise.** *\"My beautiful mushrooms! Can you clean out these horrible creatures?\"*",
+            "**Communicates.**",
+            "▷ All the mushrooms in her garden are destroyed. If you restore the mushroom garden and bring her a **Red Cage**, **Jelly Ear** and **Shaggy Mane**, she rewards the PCs with her sapphire brooch (160 gp).",
+            "▷ The magical properties of the pool (Area 7).",
+            "▷ If asked about his bow, says it is for the champion of Ramlaat, a great hunter. Ilya sacrificed a giant bear.",
+            "**Sarcophagus.** Holds the dried remains of Nastya the Wise. **Treasure:** sapphire brooch (160 gp). Nastya enrages if her sarcophagus is opened and attacks furiously, yelling: *\"This is a violation!\"*"
+        ],
+        "stats": "Ghost of Ilya the Cunning or Nastya the Wise. AC 13, HP 27, ATK 2 death touch +5 (1d8 + life drain) or 1 possess, MV near (fly), S -2, D +3, C +0, I +0, W +0, Ch +4, AL C, LV 6. Greater Undead. Immune to morale checks. Only damaged by silver or magical sources. Incorporeal. In place of attacks, become corporeal or incorporeal. Life Drain. 1d4 CON damage. Death if reduced to 0 CON. Possess. Must be corporeal. One target, close range. Contested CHA check. If ghost wins, it inhabits the target's body and controls it for 2d4 rounds."
+    },
+    "11": {
+        "level": "1f",
+        "name": "Magically Barred Hallway",
+        "description": "Behind the barrier is the furious and panicked Centipede Queen. Thick legs, pulsating chitin. A maw with crossed mandibles, dripping with poison. Remains of her last meal are scattered on the floor.",
+        "bullets": [
+            "**Remains.** Leftover bones and clothing from at least two humans (the two outsiders who never returned). **Treasure:** using a turn to search through them reveals a leather bag holding two pearls (80 gp) and a pouch with 37 gp."
+        ],
+        "stats": "Centipede Queen. AC 15, HP 22, ATK 1 bite +3 (1d6 + poison) and one egg spray, MV near (climb), S +2, D +3, C +0, I -4, W -3, Ch -4, AL N, LV 4. Poison. DC 12 CON or paralyzed 1d4 rounds. Egg Spray. Fills a near-sized cube extending from the queen. DC 13 CON or 2d6 damage."
+    },
+    "12": {
+        "level": "1f",
+        "name": "Hall of the Hunter",
+        "description": "The hall is decorated with well-preserved engravings covering the complete wall. The door further down the hall is closed.",
+        "bullets": [
+            "**Engravings.** Six distinct panels display the following scenes:",
+            "▷ Ilya kneels for a bearded god with a staff in the shape of a snake.",
+            "▷ The bearded god hands him a bow.",
+            "▷ Ilya uses the bow to shoot a huge woolly animal with horns.",
+            "▷ Ilya shoots a long-haired animal with tusks.",
+            "▷ Ilya burns the wool and hair in a sacrificial brazier.",
+            "▷ Ilya puts the ashes into water.",
+            "**Door.** Locked, no key. **DC 15 DEX** to pick. **DC 15 STR** to force."
+        ],
+        "stats": ""
+    },
+    "13": {
+        "level": "1f",
+        "name": "Vault of the Guardian",
+        "description": "A bronze statue stands in the middle of the room drawing a bow. The surrounding walls are engraved with various scenes.",
+        "bullets": [
+            "**Bow.** The Cunning Bow. Not a part of the ornament but a timeless and elegant object in itself. When removed, the Bronze Statue attacks.",
+            "**Bronze Statue.** Represents a figure with long hair in a ponytail and a long braided beard, dressed in leather. It stays inanimate when Ramlaat grants the bow to his champion. Otherwise it attacks.",
+            "**Scenes.** Elegant and unpretentious carvings depict various hunters shooting behemothic creatures, offering them to Ramlaat, and being rewarded with the Cunning Bow.",
+            "**Behemothic creatures.** Giant bear, mammoth and other unknown four-legged animals.",
+            "**The Cunning Bow.** +1 longbow. Whenever a target is hit, the weakness of the target and its true name are learned (grants the archer advantage)."
+        ],
+        "stats": "Bronze Statue. AC 17, HP 40, ATK 6 dagger +4 (1d4), MV near, S +4, D 0, C +4, I -2, W +0, Ch -2, AL N, LV 8. Golem. Immune to damage from fire, cold, electricity, or non-magical sources. Bonded. Will forever follow the bow if the taker is not blessed by Ramlaat."
+    },
+    "14": {
+        "level": "1f",
+        "name": "Shrine to Ramlaat",
+        "description": "A ceremonial hall with decorated walls and an unlit brazier leads around the corner towards an empty basin on a tiny dais.",
+        "bullets": [
+            "**Walls.** The right wall depicts a bear. The left wall resembles a snake. The triangular head of an ox is carved in the middle. The three shapes of Ramlaat.",
+            "**Basin.** Empty, but if filled with water has a magical effect that occurs once a day: if a handful of ashes from burned hair or wool is submerged, a mundane item someone is thinking about transmutes in that hand."
+        ],
+        "stats": ""
+    },
+    "V": {
+        "level": "1f",
+        "name": "Ritual of Ramlaat",
+        "description": "Clues gathered from Areas 5, 12, 13 and 14. The bow's guardian stays still only for a champion of Ramlaat.",
+        "bullets": [
+            "**Area 5, book 3.** Ramlaat chooses his champion after the proper sacrifice of a gargantuan mammalian animal.",
+            "**Area 12, engravings.** Kneel to the bearded god, shoot a huge woolly horned animal and a tusked long-haired animal, burn the wool and hair in a brazier, put the ashes in water.",
+            "**Area 14.** The brazier and basin are here. The three shapes of Ramlaat are bear, snake and ox.",
+            "**Area 13.** Take the bow without the god's blessing and the Bronze Statue follows the bow forever."
+        ],
+        "stats": ""
+    }
+};
+        const popupContainer = document.getElementById('popupContainer');
+        let popupZIndex = 20;
+        let popupOffset = 0;
+
+        function createPopup(titleText, contentBuilder) {
+            const popup = document.createElement('section');
+            popup.className = 'popup open';
+            popup.setAttribute('role', 'dialog');
+            popup.setAttribute('aria-modal', 'false');
+
+            const head = document.createElement('div');
+            head.className = 'popup-head';
+
+            const title = document.createElement('strong');
+            title.textContent = titleText;
+
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = '×';
+            close.setAttribute('aria-label', 'Close popup');
+            close.addEventListener('click', () => popup.remove());
+
+            const body = document.createElement('div');
+            body.className = 'popup-body';
+
+            head.append(title, close);
+            popup.append(head, body);
+            popupContainer.appendChild(popup);
+
+            // cascade popups
+            const offset = (popupOffset++ % 2) * 28;
+            popup.style.left = `${offset}px`;
+            popup.style.top = `${offset}px`;
+            popup.style.zIndex = ++popupZIndex;
+
+            contentBuilder(body);
+            makeDraggable(popup, head);
+
+            popup.addEventListener('pointerdown', () => {
+                popup.style.zIndex = ++popupZIndex;
+            });
+
+            return popup;
+        }
+
+        function makeDraggable(popup, handle) {
+            let dragging = false;
+            let dx = 0;
+            let dy = 0;
+
+            handle.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                popup.style.zIndex = ++popupZIndex;
+                const rect = popup.getBoundingClientRect();
+                dx = e.clientX - rect.left;
+                dy = e.clientY - rect.top;
+                popup.style.left = rect.left + 'px';
+                popup.style.top = rect.top + 'px';
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const maxX = window.innerWidth - popup.offsetWidth;
+                const maxY = window.innerHeight - 45;
+                popup.style.left = Math.max(0, Math.min(maxX, e.clientX - dx)) + 'px';
+                popup.style.top = Math.max(0, Math.min(maxY, e.clientY - dy)) + 'px';
+            });
+
+            handle.addEventListener('pointerup', () => dragging = false);
+            handle.addEventListener('pointercancel', () => dragging = false);
+        }
+
+        // turn **word** bold
+        function fmt(el, text) {
+            text.split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+                if (i % 2) {
+                    const b = document.createElement('strong');
+                    b.textContent = part;
+                    el.appendChild(b);
+                } else if (part) {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function openRoom(id) {
+            const r = rooms[id];
+            if (!r) return;
+
+            if (r.level) setLevel(r.level);
+
+            createPopup((/^\d+$/.test(id) ? 'Area ' + id + ': ' : '') + r.name, body => {
+                const p = document.createElement('p');
+                fmt(p, r.description);
+                body.appendChild(p);
+
+                const ul = document.createElement('ul');
+                r.bullets.forEach(item => {
+                    const li = document.createElement('li');
+                    fmt(li, item.trim());
+                    if (li.textContent.startsWith('▶')) li.classList.add('no-bullet');
+                    if (li.textContent.startsWith('▷')) {
+                        li.classList.add('no-bullet');
+                        li.style.marginLeft = '18px';
+                    }
+                    ul.appendChild(li);
+                });
+                if (r.bullets.length) {
+                    const h = document.createElement('h3');
+                    h.textContent = 'Room key';
+                    body.appendChild(h);
+                    body.appendChild(ul);
+                }
+
+                if (r.stats) {
+                    const sh = document.createElement('h3');
+                    sh.textContent = 'Creature / special stats';
+                    body.appendChild(sh);
+
+                    const pre = document.createElement('div');
+                    pre.className = 'stats';
+                    pre.textContent = r.stats;
+                    body.appendChild(pre);
+                }
+            });
+        }
+
+        // can probably dump this, just open toolbox
+        const statblocks = [];
+        function openStatblocks() {
+            const popup = createPopup('Statblocks', body => {
+                statblocks.forEach(s => {
+                    const h = document.createElement('h3');
+                    h.textContent = s.name;
+                    body.appendChild(h);
+
+                    const d = document.createElement('p');
+                    const em = document.createElement('em');
+                    em.textContent = s.description;
+                    d.appendChild(em);
+                    body.appendChild(d);
+
+                    const l = document.createElement('p');
+                    fmt(l, s.line);
+                    body.appendChild(l);
+
+                    s.traits.forEach(t => {
+                        const p = document.createElement('p');
+                        fmt(p, t);
+                        body.appendChild(p);
+                    });
+                });
+            });
+            popup.style.width = 'min(620px, calc(100vw - 20px))';
+        }
+
+        document.querySelectorAll('[data-room]').forEach(el => {
+            el.addEventListener('click', () => openRoom(el.dataset.room));
+        });
+
+        document.querySelector('.statblocks').addEventListener('click', openStatblocks);
+
+        document.getElementById('reset').addEventListener('click', () => {
+            popupContainer.replaceChildren();
+        });
+
+        const search = document.getElementById('search');
+        search.addEventListener('input', () => {
+            const q = search.value.trim().toLowerCase();
+            document.querySelectorAll('.room-chip').forEach(el => {
+                const r = rooms[el.dataset.room], text = ('Area ' + el.dataset.room + ' ' + r.name + ' ' + r.description + ' ' + r.bullets.join(' ') + ' ' + r.stats).toLowerCase();
+                el.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        });
+        // map levels and party token
+        const PARTY_KEY = 'ilya-mound-party-state';
+        const mapWrap = document.getElementById('mapWrap');
+        const mapImg = document.getElementById('mapImg');
+        const partyToken = document.getElementById('partyToken');
+        const levelTabs = document.getElementById('levelTabs');
+        const partyState = { level: levels[0].id, pos: {} };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(PARTY_KEY));
+            if (saved) {
+                if (levelById(saved.level)) partyState.level = saved.level;
+                levels.forEach(l => {
+                    const p = saved.pos && saved.pos[l.id];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) partyState.pos[l.id] = { x: p.x, y: p.y };
+                });
+            }
+        } catch (e) { }
+
+        const clampPct = v => Math.max(0, Math.min(100, v));
+        function currentPos() {
+            return partyState.pos[partyState.level] || { ...levelById(partyState.level).start };
+        }
+        function placeToken() {
+            const p = currentPos();
+            partyToken.style.left = p.x + '%';
+            partyToken.style.top = p.y + '%';
+        }
+        function savePartyState() {
+            try { localStorage.setItem(PARTY_KEY, JSON.stringify(partyState)); } catch (e) { }
+        }
+
+        // map switcher
+        function setLevel(id) {
+            const lvl = levelById(id);
+            if (!lvl) return;
+            partyState.level = id;
+            if (mapImg.getAttribute('src') !== lvl.img) mapImg.setAttribute('src', lvl.img);
+            mapImg.alt = lvl.label + ' map';
+            levelTabs.querySelectorAll('button').forEach(btn => {
+                const on = btn.dataset.level === id;
+                btn.setAttribute('aria-pressed', on);
+                btn.style.borderColor = on ? 'var(--accent)' : '';
+                btn.style.color = on ? 'var(--accent)' : '';
+            });
+            document.querySelectorAll('.lvl-panel').forEach(panel => {
+                const p = panel.dataset.panel;
+                panel.classList.toggle('hide', p !== 'all' && p !== id);
+            });
+            placeToken();
+            savePartyState();
+        }
+
+        if (levels.length > 1) {
+            levels.forEach(l => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.level = l.id;
+                btn.textContent = l.label;
+                btn.addEventListener('click', () => setLevel(l.id));
+                levelTabs.appendChild(btn);
+            });
+        } else {
+            levelTabs.remove();
+        }
+
+        partyToken.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            partyToken.setPointerCapture(e.pointerId);
+            partyToken.classList.add('dragging');
+        });
+        partyToken.addEventListener('pointermove', e => {
+            if (!partyToken.hasPointerCapture(e.pointerId)) return;
+            const r = mapWrap.getBoundingClientRect();
+            partyState.pos[partyState.level] = {
+                x: clampPct((e.clientX - r.left) / r.width * 100),
+                y: clampPct((e.clientY - r.top) / r.height * 100)
+            };
+            placeToken();
+        });
+        const endDrag = e => {
+            if (!partyToken.classList.contains('dragging')) return;
+            partyToken.classList.remove('dragging');
+            savePartyState();
+        };
+        partyToken.addEventListener('pointerup', endDrag);
+        partyToken.addEventListener('pointercancel', endDrag);
+
+        const resetPartyBtn = document.getElementById('resetParty');
+        if (resetPartyBtn) resetPartyBtn.addEventListener('click', () => {
+            delete partyState.pos[partyState.level];
+            placeToken();
+            savePartyState();
+        });
+
+        setLevel(partyState.level);
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const openPopups = [...popupContainer.querySelectorAll('.popup')];
+            if (!openPopups.length) return;
+            openPopups.sort((a, b) =>
+                Number(getComputedStyle(b).zIndex) - Number(getComputedStyle(a).zIndex)
+            )[0].remove();
+        });
+    </script>
+
+</body>
+
+</html>
